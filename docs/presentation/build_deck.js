@@ -264,9 +264,9 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     const s = content("Research Gaps and Our Answers", "Literature Review");
     const gp = [["University support staff not studied", "Schedule a whole task list, one sub-problem per role"],
       ["Fairness over many weeks rarely optimised", "Fairness objective reads eight weeks of hours"],
-      ["The step after the front is neglected", "Pick four representatives and show them side by side"],
+      ["Little attention to the step after the front", "Pick four representatives and show them side by side"],
       ["Schedules may break hard rules", "Only allowed workers, repair, separate checker"],
-      ["Weak evidence for \"better\"", "Test against the earlier implementation and an exact solver"],
+      ["Weak proof that a method is better", "Compare with the earlier implementation and an exact solver"],
       ["Few methods reach practice", "One program that reads Excel-ready spreadsheets"]];
     for (let i = 0; i < 6; i++) {
       const x = 0.5 + (i % 3) * 3.05, y = 1.05 + Math.floor(i / 3) * 1.95;
@@ -332,7 +332,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     const s = content("Hard Constraints", "Methodology");
     table(s, [["", "Rule", "Program ID"],
       ["H1", "Exact demand coverage", "HC-1"], ["H2", "At most one shift per worker per day", "HC-7"],
-      ["H3", "Minimum rest of 10 h between shifts", "HC-2"], ["H4", "Weekly hard cap, with hours already committed", "HC-3"],
+      ["H3", "Minimum rest of 10 h between shifts", "HC-2"], ["H4", "Weekly hard cap, counting hours already assigned", "HC-3"],
       ["H5", "Availability, time window, weekend and night flags", "AVAIL …"], ["H6", "Approved leave", "LEAVE"],
       ["H7", "Sub-skill level and certificate", "HC-6"], ["H8", "Worker state; place and gender", "STATE, PLACE"]],
       { x: 0.5, y: 1.05, w: 5.9, colW: [0.5, 4.0, 1.4], fontSize: 12, rowH: 0.4 });
@@ -344,7 +344,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   }
   {
     const s = content("Three Objectives (All Minimised)", "Methodology");
-    const ob = [["FaMoneyBillWave", "f1  Cost", C.accent3, ["Pay for the new shifts", "Night × 1.25, weekend × 1.1", "Overtime extra × 2.0", "Old overtime not charged again"]],
+    const ob = [["FaMoneyBillWave", "f1  Cost", C.accent3, ["Pay for the new shifts", "Night × 1.25, weekend × 1.1", "Overtime extra × 2.0", "Overtime already paid is not counted again"]],
       ["FaBalanceScale", "f2  Fairness", C.accent1, ["Spread of 8-week hours plus new hours", "Plus 0.25 × spread of unpopular shifts", "History decides who should work more"]],
       ["FaHeart", "f3  Mismatch", C.accent2, ["Rank penalty: 1st 0, 2nd 1, other 2, avoided 3", "Times the worker's weight (1, 2 or 3)", "Plus the gap to the required skill level"]]];
     for (let i = 0; i < 3; i++) {
@@ -367,9 +367,9 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     const st = [["FaSeedling", "Start", "50 schedules: remembered ones first, then 30 % fairness-greedy, rest random"],
       ["FaRandom", "Crossover", "Probability 0.9, whole days from one parent"],
       ["FaExchangeAlt", "Mutation", "Each day 0.15: replace, swap or move"],
-      ["FaWrench", "Repair", "Fixes cap, day and rest conflicts, up to 3 passes"],
-      ["FaSearchPlus", "Local search", "20 % of children, 8 tries, keep if it dominates"],
-      ["FaLayerGroup", "Survival", "Fronts and crowding; 200 generations"]];
+      ["FaWrench", "Repair", "Fixes broken cap, one-shift-a-day and rest rules"],
+      ["FaSearchPlus", "Local search", "20 % of children, 8 tries, keep only a better one"],
+      ["FaLayerGroup", "Survival", "Keep the best 50 by fronts and crowding; 200 generations"]];
     for (let i = 0; i < 6; i++) {
       const x = 0.5 + i * 1.52;
       card(s, x, 1.1, 1.38, 2.75);
@@ -379,23 +379,8 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       if (i < 5) txt(s, "›", { x: x + 1.36, y: 2.2, w: 0.18, h: 0.4, fontSize: 22, bold: true, color: C.accent2, align: "center" });
     }
     card(s, 0.5, 4.05, 9.0, 0.82, "FCE9D6");
-    txt(s, "Each role is solved on its own with its own seed, made from the sheet seed and the role name. The genes hold only allowed workers, so exact demand holds by construction.",
+    txt(s, "From the final front, four representatives are taken: lowest f1, lowest f2, lowest f3 and a balanced knee point. A separate checker tests each one. Each role is solved on its own, and a schedule uses only allowed workers.",
       { x: 0.7, y: 4.12, w: 8.6, h: 0.7, fontSize: 13, valign: "middle" });
-  }
-  {
-    const s = content("Four Representatives from the Front", "Methodology");
-    const r = [["FaMoneyBillWave", "Cost", "Lowest f1", C.accent3], ["FaBalanceScale", "Fairness", "Lowest f2", C.accent1],
-      ["FaHeart", "Preference", "Lowest f3", C.accent2], ["FaBullseye", "Balanced", "Knee point closest to the ideal", C.text2]];
-    for (let i = 0; i < 4; i++) {
-      const x = 0.5 + i * 2.29;
-      card(s, x, 1.1, 2.1, 1.95);
-      await badge(s, r[i][0], x + 0.7, 1.28, 0.7, r[i][3]);
-      txt(s, r[i][1], { x: x + 0.1, y: 2.1, w: 1.9, h: 0.4, fontSize: 18, bold: true, color: C.text2, align: "center" });
-      txt(s, r[i][2], { x: x + 0.15, y: 2.5, w: 1.8, h: 0.7, fontSize: 13, align: "center" });
-    }
-    bullets(s, ["Ties go to the smaller sum of the other two scaled objectives.",
-      "Each representative is decoded and checked by the separate checker. One that breaks a rule is dropped.",
-      "Role schedules with the same label are joined into one university schedule."], { x: 0.5, y: 3.35, w: 9.0, h: 1.35, fontSize: 15 });
   }
   {
     const s = content("Assign Step: The Next Run Uses Updated Data", "Methodology");
@@ -418,25 +403,16 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   // ================= Results =================
   section("04", "Results and Analysis", "Four research questions, a worked example and the earlier evaluation", "Results and Analysis");
   {
-    const s = content("Experimental Setup", "Results and Analysis");
-    s.addChart(pres.charts.BAR, [{ name: "Places to fill", labels: ["CLN", "DRV", "ELC", "GRD", "HCT", "LAB", "OFA", "PLB", "SEC"], values: [45, 28, 3, 6, 7, 3, 7, 9, 35] }],
-      Object.assign({ x: 0.4, y: 1.0, w: 5.5, h: 3.75, barDir: "col", chartColors: [HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
-        showTitle: true, title: "Places to fill per role, 7 days (143 in all)", showLegend: false }, chartText));
-    caption(s, "Figure 3: Demand of the shipped task list per role", 0.4, 4.72, 5.5);
-    card(s, 6.2, 1.05, 3.3, 3.0);
-    bullets(s, ["7 days from Sunday 2026-12-20, seed 42", "24 tasks become 143 places to fill", "Population 50, 200 generations per role",
-      "Windows 10 laptop, Python 3.12", "Each allowed worker gets 0.3 to 1.9 shifts in 7 days"], { x: 6.4, y: 1.25, w: 2.95, h: 3.4, fontSize: 14 });
-  }
-  {
     const s = content("RQ1: All 24 Tasks at Once", "Results and Analysis");
     const labels = ["Cost", "Fairness", "Preference", "Balanced"];
     const cols = [HEX.accent3, HEX.accent1, HEX.accent2, HEX.dk2];
     const sets = [["Cost f1 (Tk)", [96093.4, 107585.9, 103598.2, 100388.5]], ["Fairness spread f2", [25.48, 13.42, 24.92, 19.14]], ["Mismatch f3", [431, 483, 236, 327]]];
     for (let i = 0; i < 3; i++) {
       s.addChart(pres.charts.BAR, [{ name: sets[i][0], labels, values: sets[i][1] }],
-        Object.assign({ x: 0.4 + i * 3.1, y: 1.0, w: 3.0, h: 2.9, barDir: "col", chartColors: cols, showValue: true, dataLabelPosition: "outEnd",
+        Object.assign({ x: 0.4 + i * 3.1, y: 1.35, w: 3.0, h: 2.6, barDir: "col", chartColors: cols, showValue: true, dataLabelPosition: "outEnd",
           showTitle: true, title: sets[i][0], showLegend: false, valAxisHidden: true, catAxisHidden: true, valAxisMinVal: 0, dataLabelFormatCode: i === 0 ? "#,##0" : "General" }, chartText));
     }
+    txt(s, "7 days from Sunday 2026-12-20, seed 42. The 24 tasks became 143 places to fill.", { x: 0.5, y: 0.98, w: 9.0, h: 0.35, fontSize: 14, italic: true, color: C.accent1 });
     labels.forEach((l, k) => {
       s.addShape(pres.shapes.RECTANGLE, { x: 2.05 + k * 1.6, y: 4.08, w: 0.18, h: 0.18, fill: { color: cols[k] }, line: { color: cols[k], width: 0 } });
       txt(s, l, { x: 2.3 + k * 1.6, y: 4.02, w: 1.3, h: 0.3, fontSize: 12, valign: "middle" });
@@ -465,16 +441,6 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       { x: 0.5, y: 4.45, w: 9.0, h: 0.5, fontSize: 14, italic: true, color: C.accent1 });
   }
   {
-    const s = content("What the Office Sees: A Timetable", "Results and Analysis");
-    table(s, [["Task", "Sun 20", "Mon 21", "Tue 22", "Wed 23", "Thu 24", "Fri 25", "Sat 26"],
-      ["UT-001", "030", "003", "030", "008", "030", "003", "020"], ["UT-002", "018", "021", "018", "012", "009", "018", "018"],
-      ["UT-003", "009", "010", "009", "009", "010", "009", "010"], ["UT-005", ".", "026", ".", "026", ".", "022", "."],
-      ["UT-008", ".", "004, 009", ".", ".", ".", "005, 012", "."], ["UT-013", "015", "007", "018", "007", "017", "018", "017"]],
-      { x: 0.5, y: 1.05, w: 9.0, colW: [1.2, 1.1, 1.15, 1.1, 1.1, 1.1, 1.15, 1.1], fontSize: 13, rowH: 0.42, align: "center" });
-    caption(s, "Table 1: First rows of the Cost timetable (030 means KU-CLN-030; a dot means no task that day)", 0.5, 4.1, 9.0);
-    txt(s, "Grass cutting (UT-008) needs two gardeners on Monday and Friday, as the task list says.", { x: 0.5, y: 4.5, w: 9.0, h: 0.4, fontSize: 14 });
-  }
-  {
     const s = content("RQ2: Exactly the Same Method", "Results and Analysis");
     card(s, 0.5, 1.05, 3.2, 3.8);
     txt(s, "5 / 5", { x: 0.5, y: 1.2, w: 3.2, h: 0.9, fontSize: 48, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
@@ -485,7 +451,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     bullets(s, ["1, 3 and 7 days from Sunday 2026-12-20", "7 days from Wednesday 2026-12-23", "A second week planned after week 1 was assigned"],
       { x: 4.0, y: 1.45, w: 5.4, h: 1.1, fontSize: 14 });
     txt(s, "Two weeks in a row", { x: 4.0, y: 2.65, w: 5.4, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
-    bullets(s, ["Week 1 assigned SCH-0001: 143 shifts of 61 workers", "Week 2 read those 143 shifts as carry-in",
+    bullets(s, ["Week 1 assigned SCH-0001: 143 shifts of 61 workers", "Week 2 counted those 143 shifts as already worked",
       "All 9 roles started from 4 remembered schedules", "Week 2 assigned SCH-0002: 143 shifts of 72 workers"],
       { x: 4.0, y: 3.05, w: 5.4, h: 1.8, fontSize: 14 });
   }
@@ -500,7 +466,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     txt(s, "1.29 ×", { x: 7.9, y: 1.12, w: 1.6, h: 0.7, fontSize: 28, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
     txt(s, "more places\n(25 → 286)", { x: 6.3, y: 1.85, w: 1.6, h: 0.7, fontSize: 12, align: "center" });
     txt(s, "more time\n(1 → 14 days)", { x: 7.9, y: 1.85, w: 1.6, h: 0.7, fontSize: 12, align: "center" });
-    bullets(s, ["Most time is the fixed 200 generations for each of the 9 roles.", "Single runs varied: one 14-day run took 66.6 s.",
+    bullets(s, ["Most of the time goes to the 200 generations of each of the 9 roles.", "Single runs varied: one 14-day run took 66.6 s.",
       "Fast enough for an office that plans a week or two at a time."], { x: 6.3, y: 2.9, w: 3.2, h: 2.0, fontSize: 13 });
   }
   {
@@ -531,38 +497,19 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       { x: 6.0, y: 3.1, w: 3.5, h: 1.8, fontSize: 14 });
   }
   {
-    const s = content("Earlier Evaluation: Quality of the Method", "Results and Analysis");
-    card(s, 0.5, 1.05, 4.35, 2.95);
-    txt(s, "Against an exact solver (CP-SAT)", { x: 0.7, y: 1.15, w: 4.0, h: 0.35, fontSize: 15, bold: true, color: C.text2 });
-    txt(s, "≥ 0.9888", { x: 0.7, y: 1.55, w: 4.0, h: 0.7, fontSize: 36, bold: true, fontFace: "Cambria", color: C.accent1 });
-    bullets(s, ["of the exact hypervolume on 5 requests, 30 seeds", "The best f2 equalled the proven optimum in every run", "The solver was faster on 4 of 5 small requests"],
-      { x: 0.7, y: 2.35, w: 4.0, h: 1.55, fontSize: 13 });
-    card(s, 5.15, 1.05, 4.35, 2.95);
-    txt(s, "Against a penalty NSGA-II [6]", { x: 5.35, y: 1.15, w: 4.0, h: 0.35, fontSize: 15, bold: true, color: C.text2 });
-    txt(s, "0 %", { x: 5.35, y: 1.55, w: 1.7, h: 0.7, fontSize: 36, bold: true, fontFace: "Cambria", color: C.accent1 });
-    txt(s, "vs 12.7 to 89.5 %", { x: 6.75, y: 1.6, w: 2.65, h: 0.6, fontSize: 20, bold: true, fontFace: "Cambria", color: C.accent4, valign: "middle" });
-    bullets(s, ["of front members that broke a hard rule", "On 4 harder scenarios the penalty method found no feasible schedule in 120 runs"],
-      { x: 5.35, y: 2.35, w: 4.0, h: 1.55, fontSize: 13 });
-    txt(s, "Measured earlier with the earlier implementation on a second synthetic data set (149 workers). RQ2 shows the program has the same method.",
-      { x: 0.5, y: 4.2, w: 9.0, h: 0.5, fontSize: 12, italic: true, color: C.accent5 });
-  }
-  {
-    const s = content("Earlier Evaluation: Fairness over 26 Weeks", "Results and Analysis");
-    s.addChart(pres.charts.BAR, [
-      { name: "Method", labels: ["CLN", "DRV", "SEC"], values: [137.6, 107.8, 48.1] },
-      { name: "History-blind", labels: ["CLN", "DRV", "SEC"], values: [197.6, 176.1, 171.2] },
-      { name: "Look-back B2 [5]", labels: ["CLN", "DRV", "SEC"], values: [336.5, 332.0, 362.8] },
-      { name: "Round-robin", labels: ["CLN", "DRV", "SEC"], values: [221.3, 189.8, 144.6] },
-      { name: "Fewest hours first", labels: ["CLN", "DRV", "SEC"], values: [125.5, 94.1, 20.9] }],
-      Object.assign({ x: 0.4, y: 1.0, w: 6.0, h: 3.75, barDir: "col", barGrouping: "clustered",
-        chartColors: [HEX.accent1, HEX.accent5, HEX.accent4, HEX.accent3, HEX.accent6], showLegend: true, legendPos: "b", legendFontSize: 10,
-        legendFontFace: "+mn-lt", legendColor: HEX.dk1, showTitle: true, title: "Spread of cumulative hours, rounds 14 to 26 (h)" }, chartText));
-    caption(s, "Figure 6: Lower spread means a fairer long-run workload", 0.4, 4.72, 6.0);
-    card(s, 6.7, 1.05, 2.8, 3.65);
-    txt(s, "30.4 to 86.7 %", { x: 6.8, y: 1.2, w: 2.6, h: 0.6, fontSize: 24, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
-    txt(s, "lower spread than history-blind, look-back and round-robin (A12 = 1.00)", { x: 6.9, y: 1.85, w: 2.4, h: 0.95, fontSize: 13, align: "center" });
-    txt(s, "Fewest-hours-first spreads hours more evenly, but costs 11,594 to 27,646 Tk more over 26 rounds.",
-      { x: 6.9, y: 2.95, w: 2.4, h: 1.6, fontSize: 13, align: "center", color: C.accent5 });
+    const s = content("Earlier Evaluation of the Method", "Results and Analysis");
+    const cards = [["Compared with an exact solver", "≥ 0.9888", ["of the exact hypervolume on 5 requests, 30 seeds", "The solver was faster on 4 of 5 small requests"]],
+      ["Compared with a penalty method [6]", "0 %", ["of our front members broke a hard rule", "The penalty method: 12.7 % to 89.5 %"]],
+      ["Fairness over 26 weeks", "30.4 to 86.7 %", ["lower spread of hours than history-blind, look-back [5] and round-robin", "Fewest-hours-first is more even, but costs more"]]];
+    for (let i = 0; i < 3; i++) {
+      const x = 0.5 + i * 3.05;
+      card(s, x, 1.05, 2.85, 3.1);
+      txt(s, cards[i][0], { x: x + 0.2, y: 1.15, w: 2.5, h: 0.45, fontSize: 13, bold: true, color: C.text2 });
+      txt(s, cards[i][1], { x: x + 0.2, y: 1.6, w: 2.45, h: 0.65, fontSize: i === 2 ? 24 : 32, bold: true, fontFace: "Cambria", color: C.accent1, valign: "middle" });
+      bullets(s, cards[i][2], { x: x + 0.2, y: 2.4, w: 2.5, h: 1.7, fontSize: 13 });
+    }
+    txt(s, "Measured earlier with the earlier implementation on a second synthetic data set (149 workers). RQ2 shows the program uses the same method.",
+      { x: 0.5, y: 4.35, w: 9.0, h: 0.5, fontSize: 12, italic: true, color: C.accent5 });
   }
   {
     const s = content("Comparison with Previous Works", "Results and Analysis");
@@ -580,7 +527,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   }
 
   // ================= Conclusion =================
-  section("05", "Conclusion", "Answers, limitations and future work", "Conclusion");
+  pres.addSection({ title: "Conclusion" });
   {
     const s = content("Conclusion", "Conclusion");
     const a = [["RQ1", "All 24 tasks scheduled at once for 1 to 14 days, all SOLVED, V = 0."],
