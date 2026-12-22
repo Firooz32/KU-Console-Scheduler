@@ -209,6 +209,25 @@ def test_missing_settings_file(tmp_path, capsys):
     assert "Settings.csv" in capsys.readouterr().out
 
 
+# ── Owner test: files saved by Excel ───────────────────────────────────────────────────────────────────────────────
+
+def test_excel_utf8_bom_and_blank_rows_are_read(tmp_path):
+    """Excel's 'CSV UTF-8' adds a byte-order mark, and Excel often leaves rows of empty cells at the end."""
+    d = copy_data(tmp_path, tasks=HEADER + "UT-003,Washrooms,CLN,hall_toilets_washrooms,Z-APR,2,4,daily,,Morning,High\n,,,,,,,,,,\n",
+                  settings="setting,value\nstart_date,2026-12-20\nnum_days,3\nseed,42\n,\n")
+    for name in ("Settings.csv", "University_Tasks.csv"):
+        (d / name).write_bytes(b"\xef\xbb\xbf" + (d / name).read_bytes())
+    req = ks.build_request(ks.load_data(d), ks.load_settings(d))
+    assert [ln.task_id for ln in req.lines] == ["UT-003"] and req.num_days == 3
+
+
+def test_bad_number_in_a_task_row_names_the_task(tmp_path, capsys):
+    d = copy_data(tmp_path, tasks=HEADER + "UT-003,Washrooms,CLN,hall_toilets_washrooms,Z-APR,2,x,daily,,Morning,High\n")
+    assert ks.main(["--data", str(d)]) == 2
+    out = capsys.readouterr().out
+    assert "University_Tasks.csv" in out and "UT-003" in out and "'x'" in out
+
+
 def test_checker_finds_a_broken_rule(data, snap):
     prob = points_problem(data, snap)
     bad = ks.Individual(chrom_of(prob, ["009", "009", "012", "029"]))

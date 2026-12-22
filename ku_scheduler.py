@@ -189,8 +189,8 @@ class Data:
 
 
 def _rows(folder: Path, name: str) -> list[dict[str, str]]:
-    with open(folder / name, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+    with open(folder / name, encoding="utf-8-sig", newline="") as f:          # utf-8-sig: Excel's "CSV UTF-8" starts with a BOM
+        return [r for r in csv.DictReader(f) if any((v or "").strip() for v in r.values())]   # skip Excel's empty rows
 
 
 def load_data(folder: Path = DATA_DIR) -> Data:
@@ -227,10 +227,15 @@ def load_data(folder: Path = DATA_DIR) -> Data:
         allowed = sorted({d["shift_id"] for d in demand if d["role_id"] == r["role_id"] and d["shift_id"] in shifts},
                          key=lambda i: (shifts[i].start_h, i))
         roles[r["role_id"]] = RoleInfo(r["role_id"], r["role_name"], tuple(allowed))
-    tasks = sorted((UTask(r["task_id"], r["task_name"], r["role_id"], r["subskill_id"], r["zone_id"],
-                          float(r["hours_per_unit"]) * int(r["quantity"]), r["frequency"].strip(),
-                          int(r["times_per_week"]) if _none(r["times_per_week"]) else None, r["window"].strip())
-                    for r in _rows(folder, "University_Tasks.csv")), key=lambda t: t.task_id)
+    tasks = []
+    for r in _rows(folder, "University_Tasks.csv"):
+        try:
+            tasks.append(UTask(r["task_id"], r["task_name"], r["role_id"], r["subskill_id"], r["zone_id"],
+                               float(r["hours_per_unit"]) * int(r["quantity"]), r["frequency"].strip(),
+                               int(r["times_per_week"]) if _none(r["times_per_week"]) else None, r["window"].strip()))
+        except ValueError as e:
+            raise ValueError(f"University_Tasks.csv {r['task_id']}: hours_per_unit, quantity and times_per_week must be numbers ({e})") from None
+    tasks.sort(key=lambda t: t.task_id)
     return Data(config, shifts, staff, initial, avail, leaves, skills, prefs, zones, subskills,
                 {k: frozenset(v) for k, v in sz.items()}, roles, tasks)
 

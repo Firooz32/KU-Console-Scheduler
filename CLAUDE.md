@@ -24,8 +24,8 @@ folder is read-only: never change it. It serves as the reference and the test or
 ```
 $py = "..\KU_Staff_Scheduling_Thesis\backend\.venv\Scripts\python.exe"   # Python 3.12 with numpy and pytest
 & $py ku_scheduler.py                                   # about 45 s; full output like docs/sample_run.txt
-& $py -m pytest -q tests/test_ku_scheduler.py           # fast: 24 passed, about 15 s
-& $py -m pytest -q                                      # plus the comparison with the old version: 28 passed, about 5 min
+& $py -m pytest -q tests/test_ku_scheduler.py           # fast: 26 passed, about 15 to 25 s
+& $py -m pytest -q                                      # plus the comparison with the old version: 30 passed, about 5 to 6 min
 & $py tests/measure_time.py                             # rewrites docs/timing.md (about 12 min)
 ```
 
