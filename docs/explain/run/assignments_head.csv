@@ -1,0 +1,6 @@
+schedule_id,variant,date,week_start,staff_id,role_id,task_id,shift_id,hours,is_unpopular,base_cost_bdt
+SCH-0001,Balanced,2026-12-23,2026-12-20,KU-CLN-011,CLN,EX-01,S2,8,0,484.00
+SCH-0001,Balanced,2026-12-23,2026-12-20,KU-CLN-018,CLN,EX-01,S2,8,0,491.20
+SCH-0001,Balanced,2026-12-23,2026-12-20,KU-CLN-019,CLN,EX-01,S2,8,0,526.40
+SCH-0001,Balanced,2026-12-23,2026-12-20,KU-CLN-030,CLN,EX-01,S2,8,0,498.40
+SCH-0001,Balanced,2026-12-23,2026-12-20,KU-DRV-003,DRV,EX-03,S2,8,0,915.20

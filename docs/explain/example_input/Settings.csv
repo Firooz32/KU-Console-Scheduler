@@ -1,0 +1,5 @@
+setting,value
+start_date,2026-12-23
+num_days,5
+seed,42
+assign_schedule,Balanced
