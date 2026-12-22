@@ -23,10 +23,10 @@ def arrow(ax, x1, y1, x2, y2, dashed=False):
 
 
 def workflow():
-    fig, ax = plt.subplots(figsize=(10, 5.2))
-    ax.set_xlim(0, 10), ax.set_ylim(0, 5.2), ax.axis("off")
+    fig, ax = plt.subplots(figsize=(10, 6.8))
+    ax.set_xlim(0, 10), ax.set_ylim(-1.6, 5.2), ax.axis("off")
     box(ax, 0.1, 3.9, 2.6, 1.0, "University_Tasks.csv\n(one row per task)", IN_FILL)
-    box(ax, 0.1, 2.5, 2.6, 1.0, "Settings.csv\n(start_date,\nnum_days, seed)", IN_FILL)
+    box(ax, 0.1, 2.5, 2.6, 1.0, "Settings.csv\n(start_date, num_days,\nseed, assign_schedule)", IN_FILL)
     box(ax, 0.1, 0.6, 2.6, 1.5, "Staff.csv and the files\naround it (availability,\nleave, skills, places,\npreferences, shifts)", IN_FILL)
     box(ax, 3.4, 3.4, 2.9, 1.2, "Tasks to requirement lines\n(persons, shift, days, place)")
     box(ax, 3.4, 1.7, 2.9, 1.2, "Split by role; allowed\nworkers per role (pool);\ncapacity checks")
@@ -42,6 +42,11 @@ def workflow():
     arrow(ax, 6.3, 0.7, 7.0, 3.6)
     arrow(ax, 8.45, 3.4, 8.45, 2.9)
     arrow(ax, 8.45, 1.7, 8.45, 1.3)
+    box(ax, 3.4, -1.55, 6.5, 1.2, "Assign the schedule named in Settings.csv: shifts to\nSchedule_Assignments.csv; history and week state to\nStaff.csv; schedule memory to Schedule_Memory.csv;\nstart_date to the day after the period", OUT_FILL)
+    arrow(ax, 8.45, 0.1, 8.45, -0.4)
+    ax.plot([3.4, 1.4], [-0.95, -0.95], color=BLUE, lw=1.4, ls="--")
+    ax.annotate("", (1.4, 0.6), (1.4, -0.95), arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=1.4, ls="--"))
+    ax.text(1.55, -0.6, "next run", fontsize=9.5, family="serif", style="italic")
     fig.savefig(OUT / "fig_workflow.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
@@ -49,7 +54,7 @@ def workflow():
 def algorithm():
     fig, ax = plt.subplots(figsize=(10, 5.6))
     ax.set_xlim(0, 10), ax.set_ylim(-0.2, 5.6), ax.axis("off")
-    box(ax, 0.2, 4.5, 2.9, 0.9, "Initial population (50):\nmatching per day, random\nor fairness-greedy scores")
+    box(ax, 0.2, 4.5, 2.9, 0.9, "Initial population (50):\nremembered schedules, then\nmatching per day")
     box(ax, 3.6, 4.5, 2.8, 0.9, "Evaluate f1, f2, f3\nand violation count V")
     box(ax, 6.9, 4.5, 2.9, 0.9, "Binary tournament\n(rank, crowding)")
     box(ax, 6.9, 3.0, 2.9, 0.9, "Crossover over whole days\n(probability 0.9)")

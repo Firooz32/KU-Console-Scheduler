@@ -17,7 +17,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OLD = ROOT.parent / "KU_Staff_Scheduling_Thesis" / "docs" / "thesis" / "v11_final"
 TEXT = [HERE / "abstract.md", HERE / "front_matter.md", HERE / "abbreviations.md"] + sorted((HERE / "src").glob("*.md"))
-SOURCES = ([ROOT / "docs" / n for n in ("RESUME.md", "timing.md", "sample_run.txt", "WALKTHROUGH.md")]
+OLD_REPO = ROOT.parent / "KU_Staff_Scheduling_Thesis"
+SOURCES = ([ROOT / "docs" / n for n in ("RESUME.md", "timing.md", "sample_run.txt", "two_runs.txt", "WALKTHROUGH.md")]
+           + [OLD_REPO / "docs" / "THESIS_RESULTS_NOTES.md"] + sorted((OLD_REPO / "docs" / "results").glob("*.md"))   # Section 4.6
+           + sorted((OLD_REPO / "backend" / "experiments" / "results").glob("*.md"))
            + sorted((ROOT / "data" / "ku_campus").glob("*.csv")) + [ROOT / "ku_scheduler.py"] + sorted((ROOT / "tests").glob("*.py"))
            + sorted((OLD / "src").glob("*.md")) + [OLD / "abstract.md", OLD / "front_matter.md"])
 # Numbers computed from measured ones (Tables 4.3 and 4.5); each is checked here, so a changed source breaks the check.
@@ -26,7 +29,7 @@ DERIVED = {
     "11492.5": round(F[0] - C[0], 1), "12.0": round(100 * (F[0] - C[0]) / C[0], 1), "47.3": round(100 * (C[1] - F[1]) / C[1], 1),
     "45.2": round(100 * (C[2] - P[2]) / C[2], 1), "7.8": round(100 * (P[0] - C[0]) / C[0], 1), "4.5": round(100 * (B[0] - C[0]) / C[0], 1),
     "24.9": round(100 * (C[1] - B[1]) / C[1], 1), "24.1": round(100 * (C[2] - B[2]) / C[2], 1), "11.4": round(286 / 25, 1),
-    "1.29": round(52.4 / 40.5, 2), "50.0": round(6.0 + 7.5 + 4.1 + 3.5 + 5.8 + 3.6 + 4.9 + 5.8 + 8.8, 1), "143": 45 + 28 + 3 + 6 + 7 + 3 + 7 + 9 + 35,
+    "1.29": round(52.4 / 40.5, 2), "56.9": round(5.9 + 10.3 + 5.4 + 4.4 + 6.5 + 3.8 + 5.2 + 6.3 + 9.1, 1), "143": 45 + 28 + 3 + 6 + 7 + 3 + 7 + 9 + 35,
 }
 IDENT = r"(?:\b(?:Tables?|Figures?|Sections?|Chapters?|Appendix|RQ|Gap|Gaps|H|P)\s?|HC-|UT-|REQ-|KU-[A-Z]{3}-|\b[SEHT](?=\d)|\[|, )"
 STOCK = ["crucial", "robust", "leverage", "furthermore", "moreover", "additionally", "delve", "pivotal", "underscore", "showcase",

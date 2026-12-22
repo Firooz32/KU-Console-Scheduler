@@ -26,11 +26,12 @@ Every number of Sections 4.1 to 4.5 comes from one of the commands below, run in
 
 | Result | Command | Measured time |
 |---|---|---|
-| The 7-day run of Tables 4.2 to 4.4 | `python ku_scheduler.py` (output stored in `docs/sample_run.txt`) | 50.0 s for the stored run |
-| Fast tests, including the worked example of Section 4.4 | `python -m pytest -q tests/test_ku_scheduler.py` | 26 passed, about 15 to 25 s |
-| Differential test against the earlier version (Section 4.2) | `python -m pytest -q tests/test_against_old.py` | 4 passed in 305.42 s |
-| All tests | `python -m pytest -q` | 30 passed in 336.98 s |
+| The 7-day run of Tables 4.2 to 4.4 | `python ku_scheduler.py` on a copy of the data (output stored in `docs/sample_run.txt`) | 56.9 s for the stored run |
+| Fast tests, including the worked example of Section 4.4 | `python -m pytest -q tests/test_ku_scheduler.py` | 30 passed |
+| Differential test against the earlier version, including the second week after an assigned schedule (Section 4.2) | `python -m pytest -q tests/test_against_old.py` | 5 passed (part of the next row) |
+| All tests | `python -m pytest -q` | 35 passed in 553.48 s |
 | Run times of Table 4.5 | `python tests/measure_time.py` (writes `docs/timing.md`) | about 12 min |
+| The two weeks in a row of Section 4.2 | copy `data/ku_campus` to a new folder, then run `python ku_scheduler.py --data <folder>` twice (output stored in `docs/two_runs.txt`) | about a minute per run |
 | The impossible task of Section 4.5 | copy `data/ku_campus` to a new folder, set the quantity of UT-022 to 6, then `python ku_scheduler.py --data <folder>` | under a minute |
 
 The numbers of Section 4.6 were produced with the earlier version of the software. Its commands, result files and their SHA-256 hashes are listed in that version's `docs/RESULTS_INDEX.md`.
@@ -43,7 +44,7 @@ The program reads the CSV files of one folder. The first row of each file holds 
 
 | File | Columns used by the program |
 |---|---|
-| Settings.csv | setting, value; the settings are start_date (a date such as 2026-12-20), num_days (a whole number of at least 1) and seed (a whole number, 42 if missing) |
+| Settings.csv | setting, value; the settings are start_date (a date such as 2026-12-20), num_days (a whole number of at least 1), seed (a whole number, 42 if missing) and assign_schedule (Cost, Fairness, Preference, Balanced or none; none if missing) |
 | University_Tasks.csv | task_id, task_name, role_id, subskill_id, zone_id, hours_per_unit, quantity, frequency (daily or per_week), times_per_week, window (Early, Morning, Evening, Night or Flexible) |
 | Staff.csv | staff_id, full_name, gender, role_id, hourly_rate_bdt, max_weekly_hours, overtime_cap_weekly, night_shift_ok, weekend_ok, current_status, assigned_hours_this_week, available_hours_this_week, cum_hours_8w, cum_shifts_8w, cum_unpopular_8w, last_worked_date |
 | Availability.csv | staff_id, day_index (0 for Sunday to 6 for Saturday), available, earliest_start_h, latest_end_h |
@@ -57,5 +58,7 @@ The program reads the CSV files of one folder. The first row of each file holds 
 | Shifts.csv | shift_id, start_h, end_h, hours, cost_multiplier, is_unpopular |
 | Demand_Profile.csv | role_id, shift_id (the shifts each role may work) |
 | Config.csv | parameter, value (rule values such as min_rest_hours, the pay multipliers, the time windows, and optionally the population size and generations) |
+| Schedule_Assignments.csv | written by the program: schedule_id, variant, date, week_start, staff_id, role_id, task_id, shift_id, hours, is_unpopular, base_cost_bdt |
+| Schedule_Memory.csv | written by the program: schedule_id, role_id, signature (the request structure), label, schedule (the staff numbers of every slot) |
 
-To schedule other tasks, edit University_Tasks.csv. To plan another period, change start_date and num_days in Settings.csv. Each change takes effect at the next run.
+To schedule other tasks, edit University_Tasks.csv. To plan another period, change start_date and num_days in Settings.csv. Each change takes effect at the next run. After a run with assign_schedule set, the program itself moves start_date to the day after the period and updates the state columns of Staff.csv (current_status, assigned_hours_this_week, available_hours_this_week, cum_hours_8w, cum_shifts_8w, cum_unpopular_8w, last_worked_date, and the derived avg_weekly_hours_8w, role_avg_cum_hours_8w, workload_deficit_hours and fairness_priority_rank).

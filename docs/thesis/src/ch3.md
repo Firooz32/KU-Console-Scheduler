@@ -1,14 +1,16 @@
 # Chapter 3: Methodology
 
-This chapter describes the data, the formal problem and the constraint-aware memetic algorithm. It then explains how the program reports a task that cannot be staffed, how the program is built, and how Chapter 4 evaluates it.
+This chapter describes the data, the formal problem and the constraint-aware memetic algorithm. It then explains how the program reports a task that cannot be staffed, how it assigns a schedule and updates the sheets, how it is built, and how Chapter 4 evaluates it.
 
 ## 3.1 Overview of the Proposed System
 
-The system is one Python program, `ku_scheduler.py`. It reads a folder of spreadsheets and prints four schedules. Nothing is typed and nothing is chosen while it runs (Figure 1.1).
+The system is one Python program, `ku_scheduler.py`. It reads a folder of spreadsheets, prints four schedules and assigns one of them. Nothing is typed and nothing is chosen while it runs (Figure 1.1).
 
-The program first reads the settings sheet: the start date, the number of days and a random seed. It turns every row of the task list into a requirement line. A line says how many workers of one role are needed, on which shift, on which days and at which place. It then reads the staff spreadsheets once into a snapshot. From then on the optimizer works only on this snapshot.
+The program first reads the settings sheet: the start date, the number of days, a random seed and the name of the schedule to assign. It turns every row of the task list into a requirement line. A line says how many workers of one role are needed, on which shift, on which days and at which place. It then reads the staff spreadsheets once into a snapshot. From then on the optimizer works only on this snapshot.
 
-No rule links workers of different roles, so the lines are grouped by role and each role is solved on its own. For each role the program builds the pool of allowed workers and tests whether the demand can be met at all. A line that fails this test is reported with the rule that blocks it and the smallest change that would help. The other lines are still solved. Each role is then solved by the memetic NSGA-II of Section 3.4. From the final front the program takes four representatives: the lowest cost, the lowest unfairness, the lowest preference mismatch and a balanced knee point. It checks each one again with a checker that shares no code with the search. Finally it prints the tasks, the pools, the scores, one timetable per representative and the tasks that could not be staffed.
+No rule links workers of different roles, so the lines are grouped by role and each role is solved on its own. For each role the program builds the pool of allowed workers and tests whether the demand can be met at all. A line that fails this test is reported with the rule that blocks it and the smallest change that would help. The other lines are still solved. Each role is then solved by the memetic NSGA-II of Section 3.4. From the final front the program takes four representatives: the lowest cost, the lowest unfairness, the lowest preference mismatch and a balanced knee point. It checks each one again with a checker that shares no code with the search. It then prints the tasks, the pools, the scores, one timetable per representative and the tasks that could not be staffed.
+
+Last, the program assigns the schedule named in the settings sheet, as the earlier version did when an administrator pressed Assign (Section 3.7). Its shifts are added to a file of assigned shifts, and each worker's hours history and week state in the staff sheet are updated. The four representatives of every role are kept as a schedule memory, and the start date moves to the day after the period. The next run therefore plans the next days from the updated sheets. It counts the assigned shifts against the weekly cap and the rest rule, and its fairness objective sees the new history.
 
 ## 3.2 Dataset Description
 
@@ -18,7 +20,7 @@ The setting is the non-teaching staff of Khulna University. The data set was mad
 
 | File | Rows | Content |
 |---|---|---|
-| Settings.csv | 3 | start_date, num_days and seed |
+| Settings.csv | 4 | start_date, num_days, seed and assign_schedule (Cost, Fairness, Preference, Balanced or none) |
 | University_Tasks.csv | 24 | the tasks: role, sub-skill, place, hours per unit, quantity, frequency, time window, priority |
 | Staff.csv | 125 | one row per worker: role, gender, hourly rate, weekly limit, overtime allowance, night and weekend flags, status, hours of the last eight weeks |
 | Availability.csv | 875 | each worker's free weekdays, with the earliest start and latest end |
@@ -28,6 +30,8 @@ The setting is the non-teaching staff of Khulna University. The data set was mad
 | Staff_Zones.csv | 981 | the places where each worker may work |
 | Zones.csv | 25 | places with their kind and gender access |
 | SubSkills.csv | 30 | kinds of work, with their role and whether they are gender sensitive |
+| Schedule_Assignments.csv | 0 at the start | written by the program: one row per assigned shift (schedule, date, worker, role, task, shift, hours, unpopular flag, cost) |
+| Schedule_Memory.csv | 0 at the start | written by the program: the four representatives of every role of each assigned schedule |
 | Roles.csv, Shifts.csv, Demand_Profile.csv, Config.csv | 9, 5, 26, 27 | roles, shifts, the shifts each role works, and the rule values |
 
 The week runs from Sunday (day index 0) to Saturday, and Friday and Saturday are the weekend. Table 3.2 lists the shifts. S4 crosses midnight, so its end hour is written as 30. The hours of a shift count on the date on which it starts. A shift is *unpopular* when it is S4 or falls on a Friday or Saturday.
@@ -58,7 +62,7 @@ Every line asks for its sub-skill at level 1 or higher, at its place. With the s
 
 ### 3.2.2 Worker Data
 
-Table 3.3 describes the workers by role. All 125 workers are Available, and none has hours already assigned in the planning week. Each has a record of hours, shifts and unpopular shifts over the last eight weeks, which the fairness objective reads. The 21 approved leaves fall between 18 and 30 October 2026, so they do not touch the December periods measured in Chapter 4. Pending leave never blocks a worker. The program prints it as a warning.
+Table 3.3 describes the workers by role. In the shipped data all 125 workers are Available, none has hours already assigned in the planning week, and no schedule has been assigned yet. Each has a record of hours, shifts and unpopular shifts over the last eight weeks, which the fairness objective reads. The 21 approved leaves fall between 18 and 30 October 2026, so they do not touch the December periods measured in Chapter 4. Pending leave never blocks a worker. The program prints it as a warning.
 
 **Table 3.3.** Workers by role (synthetic data).
 
@@ -136,7 +140,7 @@ For H4, let $H_w$ be the regular weekly limit, $O_w$ the overtime allowance, $\k
 
 $$\textbf{H4}\quad \kappa_{w,k} + \sum_{s \in S(k)} h_s\, x_{s,w} \le H_w + O_w \qquad \forall w \in P,\ k \in W$$
 
-Hours above $H_w$ are overtime and cost more, but the cap itself is hard. The program stores nothing between runs, so with the shipped data $\kappa_{w,k} = 0$.
+Hours above $H_w$ are overtime and cost more, but the cap itself is hard. The carry-in comes from the shifts of schedules assigned in earlier runs. Before the first assignment it is zero.
 
 A schedule is *feasible* when it satisfies H1 to H8. $V(x)$ is its number of violated constraints. Every schedule that the program prints has $V(x) = 0$, and the separate checker confirms this.
 
@@ -194,7 +198,7 @@ The formulation has limits that bound what we can claim.
 * Fairness covers hours and unpopular shifts, not preferred days off.
 * There is no limit on days worked in a row, on nights in a row or on days off per week. The earlier version had these as optional rules, switched off by default, and the program does not include them.
 * Each worker has one role.
-* The history is the eight-week total in the staff sheet. The program does not update it. An office would update the sheet after each period.
+* The history is the eight-week total in the staff sheet. Each assigned schedule adds its hours to it, as in the earlier version. Weeks older than eight are not removed, in the earlier version or here.
 
 The rule values were set by us. Table 3.8 states for each what the Bangladesh Labour Act 2006 says, as far as its Chapter IX was read [24]. Whether the Act or the university's own service rules govern the support staff of Khulna University was not established, and the service rules were not available to us.
 
@@ -234,6 +238,8 @@ A vectorised evaluator computes $f_1$, $f_2$ and $f_3$ directly on the vector. O
 ### 3.4.4 Initial Population
 
 Each of the 50 individuals is built one day at a time. Every place of a day gets a list of allowed workers ordered by a score. Places are matched to distinct workers with Kuhn's augmenting-path algorithm [23], the most constrained places first. Workers who would break the cap or the rest rule are moved to the end of the lists. With probability 0.3 the score is the worker's workload deficit (the role average of the eight-week hours minus the worker's own) plus noise with a standard deviation of 20 hours. This favours workers with fewer hours. Otherwise the score is random. Every individual is repaired before evaluation.
+
+The earlier version also kept a schedule memory, and its service had the memory switched on. The program does the same. When a schedule is assigned, the four representatives of every role are stored as the staff numbers of every slot. A later run whose request has the same structure for a role (same role, same weekday of the first day and the same slots) takes the newest stored schedules of that structure, at most eight. Each one is mapped onto the new pool: a stored worker who is no longer allowed in a slot is replaced by a random allowed worker, and the result is repaired. These schedules take the first places of the initial population, and the other places are built as above. The number of evaluations does not change, and no rule is relaxed, because a remembered schedule is only a starting point. Before the first assignment there is no memory, and the initial population is exactly the one described above.
 
 ### 3.4.5 Variation and Repair
 
@@ -293,34 +299,48 @@ For a rejected line the program prints the binding rule, the numbers behind it a
 
 ### 3.7.1 One Program
 
-The program is one Python file of about 1,700 lines. It needs Python 3.12 and NumPy and nothing else. It is run from the command line:
+The program is one Python file of about 2,000 lines. It needs Python 3.12 and NumPy and nothing else. It is run from the command line:
 
 ```
 python ku_scheduler.py                          (the shipped data in data/ku_campus)
 python ku_scheduler.py --data <folder>          (another folder of the same files)
 ```
 
-The file has twelve sections in the order of the method: data loading, settings, tasks to lines and their expansion, the eligible pool, the encoding, the objectives, the NSGA-II operators and repair, local search and the memetic loop, the representatives and the checker, the per-role solve with the report of infeasible tasks, and the console output. The method was ported from the earlier web version of this thesis, line for line, with the same parameter values. The web interface, the database, the typed-sentence reader, and the steps that stored and deleted a schedule were left out, because the supervisor asked for a program with no interface and no input other than spreadsheets.
+The file has thirteen sections in the order of the method: data loading, settings, tasks to lines and their expansion, the eligible pool, the encoding, the objectives, the NSGA-II operators and repair, local search and the memetic loop, the representatives and the checker, the per-role solve with the report of infeasible tasks, the assign step with the schedule memory, and the console output. The method was ported from the earlier web version of this thesis, line for line, with the same parameter values. The web interface, the database, the typed-sentence reader and the deletion of an assigned schedule were left out. The spreadsheets take the place of the database.
 
-### 3.7.2 Input and Its Checks
+### 3.7.2 Assigning a Schedule and Updating the Sheets
+
+The settings sheet names the schedule to assign in the cell assign_schedule. The value is Cost, Fairness, Preference, Balanced or none. The shipped sheet says Balanced. After the run the program does what the assign step of the earlier version did, with the same rules:
+
+1. The shifts of the named schedule are added to Schedule_Assignments.csv under a new schedule number (SCH-0001, SCH-0002 and so on). Tasks that could not be staffed have no shifts and are not assigned.
+2. For every worker in the schedule, the eight-week hours grow by the assigned hours, the shift count by the number of shifts and the unpopular count by the number of night, Friday and Saturday shifts. The last worked date moves to the worker's last assigned day.
+3. Every worker's week state is set for the start date of the schedule. The hours this week are the assigned hours in that Sunday to Saturday week. The hours still available are the weekly limit minus those hours. The status is On Leave if an approved leave covers the date, Assigned if the worker has an assigned shift on or after it, and Available otherwise.
+4. The derived columns of the staff sheet are computed again: the average weekly hours (the eight-week hours divided by 8), the role average, the workload deficit and the fairness rank.
+5. The four representatives of every role are added to Schedule_Memory.csv.
+6. The start date in the settings sheet moves to the day after the period.
+
+The next run reads these files. Its eligible pool and its weekly cap count the assigned shifts, as Table 3.5 shows for H2 to H4. Its fairness objective uses the new history. Its initial population uses the schedule memory. Before reading the staff sheet, it sets the week state of every worker for its own start date by rule 3, as the earlier version did at the start of each day. A file that is open in Excel cannot be written. The program checks this before it writes anything, says which file is open, and changes no file. With assign_schedule set to none, the program writes nothing.
+
+### 3.7.3 Input and Its Checks
 
 All input comes from the CSV files of one folder. An office can edit them in Excel and save them as CSV. The program accepts files saved with Excel's "CSV UTF-8" option, which start with a byte-order mark, and it skips rows in which every cell is empty. A wrong cell stops the run with a message that names the file, the task or the setting and the wrong value. Examples are a number of days below 1, a date that is not of the form 2026-12-20, a word where a number is expected, or an unknown role, place, sub-skill, time window or frequency. A missing file stops the run with its name.
 
-### 3.7.3 Output
+### 3.7.4 Output
 
-The program prints five parts:
+The program prints six parts:
 
 1. the tasks to schedule, with the role, persons, shift, place and days of each;
 2. for each role, the number of staff, the number allowed for at least one task, the places to fill and the workers removed with their reason;
-3. for each role, the generations, the number of schedules scored, the size of the front and the time, followed by a table of the four schedules with their cost, fairness, preference mismatch and $V$;
+3. for each role, the generations, the number of schedules scored, the size of the front, the time and the number of remembered schedules used, followed by a table of the four schedules with their cost, fairness, preference mismatch and $V$;
 4. one timetable per schedule, with a row per task and a column per day, and the staff numbers in each cell;
-5. the tasks that cannot be staffed, if any, with the binding rule and the smallest change.
+5. the tasks that cannot be staffed, if any, with the binding rule and the smallest change;
+6. the assigned schedule, with its number, its shifts and workers, and the new start date.
 
-The last line gives the status (SOLVED, PARTIAL or INFEASIBLE) and the total time. The exit code is 0 when the run finished, 1 if a printed schedule broke a hard rule (which must not happen), and 2 when a spreadsheet cell, row or file is wrong.
+Before part 6 a line gives the status (SOLVED, PARTIAL or INFEASIBLE) and the total time. The exit code is 0 when the run finished, 1 if a printed schedule broke a hard rule (which must not happen), and 2 when a spreadsheet cell, row or file is wrong or a file to be written is open in Excel.
 
-### 3.7.4 Tests
+### 3.7.5 Tests
 
-The program has 26 fast tests and 4 slow ones. The fast tests check the loading of the data, the worked example of Section 4.4, the conversion of tasks into lines, periods longer than a week, the output, the report of a task that cannot be staffed, the input errors, files saved by Excel, and that the checker finds a broken rule. The slow tests run the whole task list through this program and through the earlier web version and compare the results (Section 4.2).
+The program has 30 fast tests and 5 slow ones. The fast tests check the loading of the data, the worked example of Section 4.4, the conversion of tasks into lines, periods longer than a week, the output, the report of a task that cannot be staffed, the input errors, files saved by Excel, that the checker finds a broken rule, and the assign step: the updated staff sheet, the moved start date, the carry-in and memory of the next run, and that assign_schedule none writes nothing. The slow tests run the whole task list through this program and through the earlier web version and compare the results, once also for a second week after an assigned schedule (Section 4.2).
 
 ## 3.8 Evaluation Design
 

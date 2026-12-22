@@ -138,9 +138,9 @@ Antu Ghosh Shanto
 Acknowledgment
 :::
 
-All praise is due to Allah, by whose will this work was completed. We are grateful to our supervisor, Md. Farhan Sadique, Lecturer, Computer Science and Engineering Discipline, Khulna University, for his guidance throughout this thesis. He asked us to compare our method with earlier work the way other papers do and to show clearly why our approach is useful; that request shaped the results chapter. Later he asked us to reduce the system to the method and one program that reads spreadsheets, which gave this thesis its final form. His questions at each stage made us test our claims instead of assuming them. We thank the second examiner for the time given to reading and judging this work.
+All praise is due to Allah, by whose will this work was completed. We are grateful to our supervisor, Md. Farhan Sadique, Lecturer, Computer Science and Engineering Discipline, Khulna University, for his guidance throughout this thesis. He asked us to compare our method with earlier work the way other papers do and to show clearly why our approach is useful; that request shaped the results chapter. His questions at each stage made us test our claims instead of assuming them. We thank the second examiner for the time given to reading and judging this work.
 
-We also thank the teachers of the Computer Science and Engineering Discipline for what they taught us over four years, and the staff of the discipline office for their help. The drivers, guards, cleaners and technicians of Khulna University gave us the reason for this work; we hope a program like this one makes their weekly duties a little fairer. Finally, we thank our parents and families for their patience and support, and our classmates for their encouragement and for many useful discussions.
+We also thank the teachers of the Computer Science and Engineering Discipline for what they taught us over four years, and the staff of the discipline office for their help. The drivers, guards, cleaners and technicians of Khulna University gave us the reason for this work; we hope a system like this one makes their weekly duties a little fairer. Finally, we thank our parents and families for their patience and support, and our classmates for their encouragement and for many useful discussions.
 
 <!-- PAGE -->
 

@@ -7,7 +7,7 @@ This chapter reports what the program does with the shipped data. Sections 4.1 t
 | Question | Measurement | Section |
 |---|---|---|
 | RQ1 all tasks at once | The whole task list for 1, 3, 7, 10 and 14 days | 4.1 |
-| RQ2 the same method | Differential test against the earlier implementation | 4.2 |
+| RQ2 the same method | Differential test against the earlier implementation, also for a second week after an assigned schedule | 4.2 |
 | RQ3 run time | Three runs per period | 4.3 |
 | RQ4 tasks that cannot be staffed | One task made impossible on purpose | 4.5 |
 
@@ -63,13 +63,17 @@ The answer to RQ1 is yes for the shipped data. One program that reads only sprea
 
 ## 4.2 The Same Method as the Earlier Implementation (RQ2)
 
-The supervisor asked that the method stay exactly as it was. A differential test checks this. It runs the whole task list through this program and through the earlier web version, both with seed 42 on the same data. There are four cases: 1, 3 and 7 days from Sunday 2026-12-20, and 7 days from Wednesday 2026-12-23. The earlier version accepts at most 7 days, so longer periods cannot be compared.
+The method of the program must be the method of the earlier implementation. A differential test checks this. It runs the whole task list through this program and through the earlier web version, both with seed 42 on the same data. There are four cases: 1, 3 and 7 days from Sunday 2026-12-20, and 7 days from Wednesday 2026-12-23. The earlier version accepts at most 7 days, so longer periods cannot be compared.
 
-In all four cases the four schedules were identical. The same worker was on the same slot, and $f_1$, $f_2$ and $f_3$ of every role were equal. The test run reported "4 passed in 305.42 s". After the input fix of the owner's test (Section 3.7.2), the full test suite was run again and gave 30 passed in 336.98 s, so the fix did not change any schedule.
+In all four cases the four schedules were identical. The same worker was on the same slot, and $f_1$, $f_2$ and $f_3$ of every role were equal. The test run reported "4 passed in 305.42 s". After the input fix of the owner's test (Section 3.7.3), the full test suite was run again and gave 30 passed in 336.98 s, so the fix did not change any schedule.
 
-The worked example of Section 4.4 gives a second check. Its pool, scores and representatives equal those of the earlier worked example of this thesis, which was computed with the earlier version.
+A fifth case checks the assign step and the run after it. Both programs plan 7 days from Sunday 2026-12-20 and assign the Balanced schedule. The earlier version does this through its own assign service, which writes the shifts, the history and the schedule memory to its database, and then sets the state of every worker for Sunday 2026-12-27. This program does it through the settings sheet and the spreadsheets of Section 3.7.2. Both then plan the next 7 days from the updated state. The test requires the four schedules of the second week to be identical, and it requires that the second week of this program started from remembered schedules. This case passed. With it, the full test suite gave 35 passed in 553.48 s.
 
-The answer to RQ2 is yes. On the tested cases, the program gives exactly the same schedules as the earlier implementation. So the evaluation of the method in Section 4.6 applies to the program's method too.
+The same two weeks were also run with the command of Appendix B, and the output is kept in docs/two_runs.txt. The first run printed the schedules of Table 4.3 and assigned the Balanced schedule as SCH-0001, with 143 shifts of 61 workers. The staff sheet then showed 61 workers as Assigned, with their eight-week hours raised, and the start date moved to 2026-12-27. The second run read the 143 assigned shifts as carry-in. In every one of the 9 roles it started from 4 remembered schedules. It was SOLVED, and every schedule passed the separate check. Its four schedules cost from 95634.5 Tk (Cost) to 104758.8 Tk (Preference), with fairness spreads from 12.90 (Fairness) to 24.99 (Preference). It assigned SCH-0002, with 143 shifts of 72 workers. Of these, 56 had also worked in the first week and 16 had not.
+
+The worked example of Section 4.4 gives another check. Its pool, scores and representatives equal those of the earlier worked example of this thesis, which was computed with the earlier version.
+
+The answer to RQ2 is yes. On the tested cases, the program gives exactly the same schedules as the earlier implementation, also in a week planned from the sheets that an assigned schedule updated. So the evaluation of the method in Section 4.6 applies to the program's method too.
 
 ## 4.3 Run Time (RQ3)
 
@@ -85,7 +89,7 @@ Table 4.5 gives the time of the whole task list for five periods, three runs eac
 | 10 | 207 | SOLVED | 49.7 | 49.7 | 51.1 | 207 |
 | 14 | 286 | SOLVED | 52.4 | 51.8 | 53.4 | 286 |
 
-The time grows slowly with the number of days. From 1 to 14 days the places to fill grow 11.4 times, while the median time grows 1.29 times. Most of the time is the fixed work of 200 generations for each of the 9 roles. In the printed 7-day run, the roles took between 3.5 s (GRD) and 8.8 s (SEC), which adds up to the 50.0 s of that run. That run took longer than the median of Table 4.5. A later full run of 14 days, made on 2026-12-22 to see the checker's line in the output, took 66.6 s, well above the maximum of Table 4.5. So single runs on the same laptop can vary a lot.
+The time grows slowly with the number of days. From 1 to 14 days the places to fill grow 11.4 times, while the median time grows 1.29 times. Most of the time is the fixed work of 200 generations for each of the 9 roles. In the printed 7-day run, the roles took between 3.8 s (LAB) and 10.3 s (DRV), which adds up to the 56.9 s of that run. That run took longer than the median of Table 4.5. A later full run of 14 days, made on 2026-12-22 to see the checker's line in the output, took 66.6 s, well above the maximum of Table 4.5. So single runs on the same laptop can vary a lot.
 
 The answer to RQ3 is that a run of the whole task list took a median of 40.5 to 52.4 s on our laptop for 1 to 14 days, and single runs took up to 66.6 s. That is fast enough for an office that plans a week or two at a time. The times depend on the machine.
 
@@ -139,7 +143,7 @@ The binding rule is exact demand (HC-1) on Friday 2026-12-25, where only 4 worke
 | Preference | 98822.3 | 23.45 | 214 | 0 |
 | Balanced | 96119.9 | 18.73 | 302 | 0 |
 
-Wrong input is a different case from an impossible task. A number of days of 0, a start date written as 20/12/2026 and a quantity of "x" each stopped the run with exit code 2 and a message that named the setting or the task. An empty task list printed "nothing to schedule". Before the owner's test, a file saved with Excel's "CSV UTF-8" option and a file with empty rows at the end both stopped the program with a misleading message. Both were fixed (Section 3.7.2), and two tests now cover them.
+Wrong input is a different case from an impossible task. A number of days of 0, a start date written as 20/12/2026 and a quantity of "x" each stopped the run with exit code 2 and a message that named the setting or the task. An empty task list printed "nothing to schedule". Before the owner's test, a file saved with Excel's "CSV UTF-8" option and a file with empty rows at the end both stopped the program with a misleading message. Both were fixed (Section 3.7.3), and two tests now cover them.
 
 The answer to RQ4 is yes for the case tested. The program named the binding rule and the smallest change, and it still scheduled every other task.
 
@@ -169,7 +173,7 @@ A penalty-based NSGA-II adapted from Patel et al. [6] (B1) had the same budget b
 
 ### 4.6.3 Local search
 
-At an equal budget of 21,000 evaluations, no arm with the one-gene local search of Section 3.4.6 beat plain NSGA-II by the rule fixed in advance. So the local search of the program adds no measured gain over the same number of extra evaluations. It is kept because the supervisor asked that the method stay exactly as it was. The earlier work also found that a move which re-assigns a whole day at once, together with a memory of earlier schedules, did improve the hypervolume. These parts are not in the program, because the memory needs stored schedules and the day move was an option.
+At an equal budget of 21,000 evaluations, no arm with the one-gene local search of Section 3.4.6 beat plain NSGA-II by the rule fixed in advance. So the local search of the program adds no measured gain over the same number of extra evaluations. It is kept so that the method stays the same as in the earlier implementation. The earlier work also tested a move that re-assigns a whole day at once. In four hard scenarios it raised the hypervolume in all four, at a higher run time. The schedule memory was switched on in the earlier service, and the program has it too (Section 3.4.4). The day move was an option of a single request, switched off by default, and the program does not include it.
 
 ### 4.6.4 Fairness over many weeks
 
@@ -183,7 +187,7 @@ Twenty-six weekly rounds were simulated for cleaners, drivers and guards, with e
 | DRV | 107.8 | 176.1 | 332.0 | 189.8 | 94.1 |
 | SEC | 48.1 | 171.2 | 362.8 | 144.6 | 20.9 |
 
-The program reads the history from the staff sheet but does not write it. To get the effect of Table 4.10 in practice, an office must add the hours of each period to the sheet before the next run.
+In that study each round's assigned hours were added to the history before the next round. The program now does the same: each assigned schedule adds its hours to the staff sheet, and the next run reads them (Section 4.2). The 26-round study itself was not run again with the program.
 
 ## 4.7 Comparison with Previous Works
 
@@ -203,7 +207,7 @@ None of the studies of Chapter 2 used our data or rules, so their numbers cannot
 | Doneda et al. [13] | not described | not described | no | no | no |
 | Povéda et al. [15] | not described | not described | no | yes (minimal correction subsets) | partly (ongoing project) |
 | Meier et al. [16] | not described | not described | partly (previous period for rest times) | not described | yes (web application in daily use) |
-| This thesis | yes (four representatives from the front) | yes (separate check of every printed schedule) | yes (eight-week history in f2; the program does not update it) | yes, where a necessary condition fails; otherwise "not found" | yes (one program that reads spreadsheets; not yet used by office staff) |
+| This thesis | yes (four representatives from the front) | yes (separate check of every printed schedule) | yes (eight-week history in f2, updated by each assigned schedule) | yes, where a necessary condition fails; otherwise "not found" | yes (one program that reads spreadsheets; not yet used by office staff) |
 
 No reviewed work has all five capabilities, though each exists somewhere. Several of those works have what we lack: real data and use in practice [8], [12], [16]. Our method is also not better everywhere. For small requests an exact solver gives the proven front faster, a weighted-sum genetic algorithm did better on two hard scenarios, and the fewest-hours rule spreads hours more evenly.
 
@@ -216,7 +220,7 @@ Table 4.12 collects the answers.
 | Question | Answer | Main evidence | Section |
 |---|---|---|---|
 | RQ1 all tasks at once | Yes for the shipped data: all 24 tasks scheduled at once for 1, 3, 7, 10 and 14 days, status SOLVED, V = 0 in every printed schedule | Tables 4.3 and 4.5 | 4.1 |
-| RQ2 the same method | Yes: identical schedules and scores to the earlier implementation in all 4 cases | Differential test | 4.2 |
+| RQ2 the same method | Yes: identical schedules and scores to the earlier implementation in all 5 cases, including a second week after an assigned schedule | Differential test | 4.2 |
 | RQ3 run time | Median 40.5 s for 1 day to 52.4 s for 14 days on our laptop; single runs up to 66.6 s | Table 4.5 | 4.3 |
 | RQ4 tasks that cannot be staffed | Yes for the case tested: binding rule HC-1, smallest change "add 2 workers or ask for 4", the other 23 tasks scheduled | Table 4.8 | 4.5 |
 | Quality of the method (earlier evaluation) | At least 0.9888 of the exact hypervolume; 0 % broken rules against 12.7 % to 89.5 % for a penalty method; lower long-run spread of hours than history-blind, look-back and round-robin scheduling | Tables 4.9 and 4.10 | 4.6 |
