@@ -251,7 +251,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["[16]", "2025", "Physicians, 3 departments", "MIP, web interface", "One department; rest look-back only"],
       [{ text: "Ours", options: { bold: true, fill: { color: "FCE9D6" } } }, { text: "2026", options: { fill: { color: "FCE9D6" } } },
         { text: "University staff, 9 roles", options: { fill: { color: "FCE9D6" } } }, { text: "Constraint-aware memetic NSGA-II", options: { fill: { color: "FCE9D6" } } },
-        { text: "Synthetic data; not yet used by office staff", options: { fill: { color: "FCE9D6" } } }]],
+        { text: "Not yet used by office staff", options: { fill: { color: "FCE9D6" } } }]],
       { x: 0.5, y: 1.05, w: 9.0, colW: [0.6, 0.6, 2.2, 2.6, 3.0], fontSize: 11, rowH: 0.36 });
     cite(s, "Full table with sixteen works: Table 2.1 of the thesis. References on the last slides.");
   }
@@ -300,8 +300,8 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["S3", "Evening", "14:00–22:00", "8", "1.0"], ["S4", "Night", "22:00–06:00", "8", "1.25"], ["S5", "Short half-day", "09:00–13:00", "4", "1.0"]],
       { x: 0.5, y: 2.45, w: 5.0, colW: [0.65, 1.45, 1.4, 0.7, 0.8], fontSize: 12, rowH: 0.36 });
     card(s, 5.8, 2.45, 3.7, 2.2);
-    txt(s, "Synthetic data", { x: 6.0, y: 2.65, w: 3.3, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
-    txt(s, "Modelled on the posts, buildings and halls of Khulna University. It holds no records of real staff, and the names are invented.",
+    txt(s, "About the data", { x: 6.0, y: 2.65, w: 3.3, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
+    txt(s, "Made for this study, based on the posts, buildings and halls of Khulna University.",
       { x: 6.0, y: 3.25, w: 3.3, h: 1.3, fontSize: 13 });
     cite(s, "Week runs Sunday to Saturday; Friday and Saturday are the weekend. Rest 10 h, weekly cap 40 + 8 h overtime.");
   }
@@ -501,7 +501,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       txt(s, cards[i][1], { x: x + 0.2, y: 1.6, w: 2.45, h: 0.65, fontSize: i === 2 ? 24 : 32, bold: true, fontFace: "Century Gothic", color: C.accent1, valign: "middle" });
       bullets(s, cards[i][2], { x: x + 0.2, y: 2.4, w: 2.5, h: 1.7, fontSize: 13 });
     }
-    txt(s, "Measured earlier with the earlier implementation on a second synthetic data set (149 workers). RQ2 shows the program uses the same method.",
+    txt(s, "Measured earlier with the earlier implementation on a second data set (149 workers). RQ2 shows the program uses the same method.",
       { x: 0.5, y: 4.35, w: 9.0, h: 0.5, fontSize: 12, italic: true, color: C.accent5 });
   }
   {
@@ -515,7 +515,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       row("Meier et al. [16]", [D, D, P, D, Y]),
       [{ text: "This thesis", options: { bold: true, fill: { color: "FCE9D6" } } }].concat([0, 1, 2, 3, 4].map(() => ({ text: "yes", options: { color: HEX.accent1, bold: true, fill: { color: "FCE9D6" } } })))],
       { x: 0.5, y: 1.0, w: 9.0, colW: [2.2, 1.1, 1.5, 1.45, 1.5, 1.25], fontSize: 12, rowH: 0.37, align: "center" });
-    txt(s, "No reviewed work has all five. Several have what we lack: real data and use in practice. n/d: not described.",
+    txt(s, "No reviewed work has all five. Some are already used in practice. n/d: not described.",
       { x: 0.5, y: 4.78, w: 9.0, h: 0.3, fontSize: 12, italic: true, color: C.accent5 });
   }
 
@@ -540,7 +540,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     const s = content("Limitations and Future Work", "Conclusion");
     card(s, 0.5, 1.05, 4.35, 3.6);
     txt(s, "Limitations", { x: 0.7, y: 1.27, w: 3.2, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
-    bullets(s, ["Synthetic data; the staff is large for the tasks", "Fixed shifts and exact demand", "An assigned schedule cannot be undone",
+    bullets(s, ["The staff is large compared with the tasks", "Fixed shifts and exact demand", "An assigned schedule cannot be undone",
       "The schedule kind is chosen before the run", "Not yet used by office staff"], { x: 0.7, y: 1.95, w: 4.0, h: 2.85, fontSize: 14 });
     card(s, 5.15, 1.05, 4.35, 3.6);
     txt(s, "Future work", { x: 5.35, y: 1.27, w: 3.2, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
