@@ -202,6 +202,13 @@ def test_bad_settings_exit_code(tmp_path, capsys):
     assert "num_days" in capsys.readouterr().out
 
 
+def test_missing_settings_file(tmp_path, capsys):
+    d = copy_data(tmp_path)
+    (d / "Settings.csv").unlink()
+    assert ks.main(["--data", str(d)]) == 2
+    assert "Settings.csv" in capsys.readouterr().out
+
+
 def test_checker_finds_a_broken_rule(data, snap):
     prob = points_problem(data, snap)
     bad = ks.Individual(chrom_of(prob, ["009", "009", "012", "029"]))

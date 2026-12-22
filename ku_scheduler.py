@@ -260,12 +260,12 @@ def load_settings(folder: Path = DATA_DIR) -> Settings:
 
 
 # ══ 4. SNAPSHOT, REQUEST LINES AND THEIR EXPANSION ═════════════════════════════════════════════════════════════════════
-# The state is read ONCE per request into a snapshot; the optimizer never touches the store.
+# The CSV state is read ONCE into a snapshot; the optimizer works on the snapshot only.
 
 
 @dataclass(frozen=True)
 class Worker:
-    """One worker as the optimizer sees it: static data + stored state + what Active schedules already commit."""
+    """One worker as the optimizer sees it: static data + state columns of Staff.csv + shifts already committed (carry-in)."""
     staff_id: str
     role_id: str
     full_name: str
@@ -622,24 +622,6 @@ def build_pool(spec: RoleSpec, snap: Snap) -> PoolData:
     allowed = np.array(rows, dtype=bool).T.reshape(len(slots), P) if P else np.zeros((len(slots), 0), dtype=bool)
     return PoolData(spec, pool, allowed, excluded, warnings, weeks, week_idx, carry, cap)
 
-
-def slot_free(spec: RoleSpec, snap: Snap) -> list[list[str]]:
-    """Workers free for each slot (same rules as ``build_pool``, one slot at a time): used by the task sizing."""
-    workers = sorted((w for w in snap.workers.values() if w.role_id == spec.role_id), key=lambda w: w.staff_id)
-    out = []
-    for sl in spec.slots:
-        line, free = spec.lines[sl.line_id], []
-        for w in workers:
-            hard = w.max_weekly_hours + w.overtime_cap_weekly
-            blocked = (w.status == "On Leave"
-                       or (line.skill and skill_block_reason(w, line.skill, line.min_level, line.last_day, snap))
-                       or (line.zone and zone_block_reason(w, line.skill, line.zone, snap))
-                       or day_block_reason(w, sl.assign_date, sl.day_index, sl.shift, snap)
-                       or w.carry_in(week_sunday(sl.assign_date)) + float(sl.shift.hours) > hard)
-            if not blocked:
-                free.append(w.staff_id)
-        out.append(free)
-    return out
 
 
 # ══ 6. PROBLEM ENCODING ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1288,7 +1270,7 @@ def decode(prob: Problem, ind: Individual) -> list[Assignment]:
 def check_schedule(asg: list[Assignment], spec: RoleSpec, snap: Snap) -> list[str]:
     """Independent check of a finished schedule against every hard rule, written from the domain rules (it does not use the
     chromosome, the pool or the evaluator): exact demand, role, state, skill, place and gender, leave, availability, weekend and
-    night, one shift per day, rest, weekly cap (all with the Active schedules already stored). Returns the broken rules."""
+    night, one shift per day, rest, weekly cap (all with the shifts already committed). Returns the broken rules."""
     data, errs = snap.data, []
     need = Counter((sl.assign_date, sl.shift.shift_id, sl.line_id) for sl in spec.slots for _ in range(sl.count))
     got = Counter((a.date, a.shift_id, a.line_id) for a in asg)
@@ -1357,7 +1339,7 @@ def run_problem(prob: Problem, snap: Snap, p: dict, seed: int) -> ParetoResult:
     return ParetoResult(front, reps, True, "", prob, meta)
 
 
-# ══ 11. MULTI-LINE SOLVE, INFEASIBILITY REPORT, TASK SIZING ═══════════════════════════════════════════════════════════
+# ══ 11. PER-ROLE SOLVE AND THE INFEASIBILITY REPORT ═══════════════════════════════════════════════════════════════════
 # Different roles are independent sub-problems (own pool, own seed = crc32 of "seed:role"). A line that is provably impossible
 # is a result, with the binding rule, the numbers and the smallest change; the other lines are still solved.
 
@@ -1723,8 +1705,8 @@ def main(argv: list[str] | None = None, params: dict | None = None) -> int:
     try:
         data = load_data(folder)
         req = build_request(data, load_settings(folder))
-    except ValueError as e:
-        print(f"Input error: {e}")
+    except (ValueError, OSError, KeyError) as e:            # bad cell, missing file, missing column
+        print(f"Input error: {e if not isinstance(e, KeyError) else f'missing column {e}'}")
         return 2
     print(f"KU Console Scheduler. Data: {folder} (synthetic, made for this study).")
     print_tasks(req, data)

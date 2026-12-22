@@ -1,35 +1,58 @@
 # KU Console Scheduler
 
-The software part of the thesis "Constraint-Based Multi-Objective Scheduling of University Staff" (Khulna University),
-as one Python file that runs in the console. The supervisor asked for input and output only: no web interface and no chat
-conversation. The method is the same as in the previous version of the thesis (a memetic NSGA-II with constrained domination,
-repair and local search); only the way it is run has changed.
+This is the software part of the thesis "Constraint-Based Multi-Objective Scheduling of University Staff" (Khulna University).
 
-**The data is synthetic.** `data/ku_campus` was made for this study. It holds no real staff records, and the e-mail addresses are fictional.
+It is one Python file that runs in the console. It reads a set of tasks and a set of staff from spreadsheets and schedules
+every task at once. No input is typed and nothing is chosen while it runs.
+
+The method is the same as in the previous version of the thesis:
+- a memetic NSGA-II, with constrained domination, repair and local search;
+- the same hard rules;
+- the same three objectives: cost, fairness and preference.
+
+**The data is synthetic.** `data/ku_campus` was made for this study. It holds no real staff records.
 
 ## Run
 
-Needs Python 3.11 or newer and NumPy (`pip install numpy`). Tests need pytest.
+Needs Python 3.11 or newer and NumPy (`pip install numpy`). The tests need pytest.
 
 ```
-python ku_scheduler.py "clean the toilets of Aparajita Hall and Bijoy 24 Hall" --date 2026-12-20
-python ku_scheduler.py "clean the toilets of Aparajita Hall and Bijoy 24 Hall" --date 2026-12-20 --assign cost
-python ku_scheduler.py                       # asks for the request and the date
-python ku_scheduler.py --status              # staff state and the Active schedules
-python ku_scheduler.py --delete SCH-0001     # removes a schedule and restores every worker exactly
-python ku_scheduler.py --reset               # rebuilds state/ku_state.db from the CSV files
-python -m pytest -q
+python ku_scheduler.py                    # schedule every task for the days in Settings.csv
+python ku_scheduler.py --data OTHER_DIR   # the same, with the CSV files of another folder
+python -m pytest -q tests/test_ku_scheduler.py    # fast tests (about 15 s)
+python -m pytest -q                               # with the comparison against the previous version (about 5 min)
 ```
 
-Options: `--seed N` (default 42; the same seed and input give the same output), `--days N` (use exactly N days and skip
-the search for the fewest days), `--assign cost|fairness|preference|balanced|none`.
+## What to edit (CSV files open and save in Excel)
+
+| File | What it holds |
+|---|---|
+| `data/ku_campus/Settings.csv` | `start_date`, `num_days` (any whole number of at least 1) and `seed` (the same seed and input give the same output) |
+| `data/ku_campus/University_Tasks.csv` | The tasks. Every row is scheduled. Delete or add rows to change the number of tasks. |
+| `data/ku_campus/Staff.csv` and the files next to it | The staff and their rules: availability, skills, preferences, leave and places |
+
+How a task becomes a staffing need:
+- **Shift:** the task's time window gives the shift, through Config `campus_window_<window>`.
+- **Workers per day:** max(1, ceil(hours_per_unit × quantity / shift hours)).
+- **Days:** a `daily` task runs on every day. A `per_week` task with t times a week runs ceil(t × N / 7) times in N days, on evenly spread days.
+
+## Output
+
+1. The tasks, as one line each.
+2. The allowed workers per role, and how many staff each rule removed.
+3. The scores of the four schedules from the Pareto front: Cost, Fairness, Preference and Balanced (the knee).
+4. A timetable for each schedule, with tasks as rows and days as columns.
+5. Any task that cannot be staffed, with the rule it breaks and the smallest change.
+
+Before a schedule is printed, a separate checker tests it against every hard rule.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `ku_scheduler.py` | the whole program, in 12 numbered sections |
-| `data/ku_campus/*.csv` | the synthetic campus dataset, read-only |
-| `state/ku_state.db` | the stored staff state, schedules and change log (made on the first run) |
-| `tests/` | pytest tests, including the worked example and a comparison with the previous version |
-| `docs/` | plan, walkthrough and a saved console run |
+| `ku_scheduler.py` | the whole program, in numbered sections |
+| `data/ku_campus/*.csv` | the synthetic campus dataset |
+| `tests/test_ku_scheduler.py` | the worked example (Points document), the spreadsheet input, the output, and the 10-day weekly caps |
+| `tests/test_against_old.py` | the same four schedules as the previous version, for 1, 3 and 7 days |
+| `tests/measure_time.py` | the run-time measurement, written to `docs/timing.md` |
+| `docs/` | plan, walkthrough, timing and a saved console run |
