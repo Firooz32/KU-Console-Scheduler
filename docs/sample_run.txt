@@ -1,0 +1,106 @@
+﻿$ python ku_scheduler.py --reset
+$ python ku_scheduler.py "clean the toilets of Aparajita Hall and Bijoy 24 Hall" --date 2026-12-20 --assign cost
+Request: "clean the toilets of Aparajita Hall and Bijoy 24 Hall"   Date: 2026-12-20 (Sunday)   Seed: 42
+Data: data/ku_campus (synthetic, made for this study).
+
+2. Reading the sentence
+------------------------
+  Step 1: small letters and number words: "clean the toilets of aparajita hall and bijoy 24 hall"
+  Step 2: cut at "and" and commas: "clean the toilets of aparajita hall" | "bijoy 24 hall"
+  Step 3: a part with no work word is one more place for the job before it: "clean the toilets of aparajita hall , bijoy 24 hall"
+  Step 4: work "Cleaning hall latrines and bathrooms (restricted)" (hall_toilets_washrooms), role Cleaner / Sweeper (CLN)
+  Step 5: places: Aparajita Hall = Z-APR, Bijoy '24 Hall = Z-B24; 16 h at each (default)
+
+3. The sentence as a task
+--------------------------
+  Aparajita Hall: 16 h of work, shift S2 (8:00-16:00) = 8 h, so 16 / 8 = 2 worker-shift(s)
+  Bijoy '24 Hall: 16 h of work, shift S2 (8:00-16:00) = 8 h, so 16 / 8 = 2 worker-shift(s)
+  Start: 2026-12-20 (Sunday)
+  1 day(s): enough free workers; memetic run: solved.
+  So 1 day(s) is the fewest that works.
+
+4. Generator fields (one line per place)
+-----------------------------------------
+  Line 1: 2026-12-20 | Cleaner / Sweeper | 2 person(s) | shift S2 | work hall_toilets_washrooms | Aparajita Hall
+  Line 2: 2026-12-20 | Cleaner / Sweeper | 2 person(s) | shift S2 | work hall_toilets_washrooms | Bijoy '24 Hall
+
+5. Places to fill and the allowed workers
+------------------------------------------
+  Places to fill: 4 (2 at Aparajita Hall on 2026-12-20 S2, 2 at Bijoy '24 Hall on 2026-12-20 S2)
+  30 workers of role Cleaner / Sweeper; removed: 1 for GENDER, 18 for SKILL, 6 for ZONE
+  Allowed (5):
+    Rehana Parvin (009): 61.2 taka/hour, 328 past hours, S2 is 1st choice
+    Sultana Khanam (010): 60.2 taka/hour, 344 past hours, S2 is 2nd choice
+    Sufia Khatun (012): 64.8 taka/hour, 312 past hours, S2 is no feeling
+    Salma Begum (014): 70.6 taka/hour, 320 past hours, S2 is no feeling
+    Tahmina Mondal (029): 64.5 taka/hour, 264 past hours, S2 is no feeling
+
+6. Four schedules (smaller is better; V = broken rules)
+--------------------------------------------------------
+  Memetic NSGA-II for CLN: 200 generations, 23293 schedules scored, front of 12 schedule(s), 5.9 s
+
+  [1] Cost: f1 cost = 2005.6 taka, f2 fairness = 26.77, f3 dislike = 17.0, V = 0
+      2026-12-20 S2 Aparajita Hall: Sufia Khatun (012), Tahmina Mondal (029)
+      2026-12-20 S2 Bijoy '24 Hall: Rehana Parvin (009), Sultana Khanam (010)
+
+  [2] Fairness: f1 cost = 2088.8 taka, f2 fairness = 25.30, f3 dislike = 19.0, V = 0
+      2026-12-20 S2 Aparajita Hall: Sufia Khatun (012), Salma Begum (014)
+      2026-12-20 S2 Bijoy '24 Hall: Rehana Parvin (009), Tahmina Mondal (029)
+
+  [3] Preference: f1 cost = 2054.4 taka, f2 fairness = 29.93, f3 dislike = 15.0, V = 0
+      2026-12-20 S2 Aparajita Hall: Rehana Parvin (009), Sultana Khanam (010)
+      2026-12-20 S2 Bijoy '24 Hall: Sufia Khatun (012), Salma Begum (014)
+
+  [4] Balanced: f1 cost = 2005.6 taka, f2 fairness = 26.77, f3 dislike = 17.0, V = 0
+      2026-12-20 S2 Aparajita Hall: Sultana Khanam (010), Tahmina Mondal (029)
+      2026-12-20 S2 Bijoy '24 Hall: Rehana Parvin (009), Sufia Khatun (012)
+
+  Every schedule above was checked again against every hard rule by a separate checker.
+
+7. Assigned as SCH-0001: the stored data changed
+-------------------------------------------------
+  Rehana Parvin (009): current_status Available -> Assigned; assigned_hours_week 0 -> 8; available_hours_week 40 -> 32; cum_hours_8w 328 -> 336; cum_shifts_8w 41 -> 42; cum_unpopular_8w 0 -> 0; last_worked_date 2026-10-06 -> 2026-12-20; version 1 -> 2
+  Sultana Khanam (010): current_status Available -> Assigned; assigned_hours_week 0 -> 8; available_hours_week 40 -> 32; cum_hours_8w 344 -> 352; cum_shifts_8w 43 -> 44; cum_unpopular_8w 0 -> 0; last_worked_date 2026-10-06 -> 2026-12-20; version 1 -> 2
+  Sufia Khatun (012): current_status Available -> Assigned; assigned_hours_week 0 -> 8; available_hours_week 40 -> 32; cum_hours_8w 312 -> 320; cum_shifts_8w 39 -> 40; cum_unpopular_8w 0 -> 0; last_worked_date 2026-10-08 -> 2026-12-20; version 1 -> 2
+  Tahmina Mondal (029): current_status Available -> Assigned; assigned_hours_week 0 -> 8; available_hours_week 40 -> 32; cum_hours_8w 264 -> 272; cum_shifts_8w 33 -> 34; cum_unpopular_8w 0 -> 0; last_worked_date 2026-10-06 -> 2026-12-20; version 1 -> 2
+  Every change is in the change log (old value, new value); --delete uses it to put everything back.
+
+
+$ python ku_scheduler.py "clean the toilets of Aparajita Hall and Bijoy 24 Hall" --date 2026-12-20 --days 1 --assign none
+Request: "clean the toilets of Aparajita Hall and Bijoy 24 Hall"   Date: 2026-12-20 (Sunday)   Seed: 42
+Data: data/ku_campus (synthetic, made for this study).
+
+2. Reading the sentence
+------------------------
+  Step 1: small letters and number words: "clean the toilets of aparajita hall and bijoy 24 hall"
+  Step 2: cut at "and" and commas: "clean the toilets of aparajita hall" | "bijoy 24 hall"
+  Step 3: a part with no work word is one more place for the job before it: "clean the toilets of aparajita hall , bijoy 24 hall"
+  Step 4: work "Cleaning hall latrines and bathrooms (restricted)" (hall_toilets_washrooms), role Cleaner / Sweeper (CLN)
+  Step 5: places: Aparajita Hall = Z-APR, Bijoy '24 Hall = Z-B24; 16 h at each (default)
+
+3. The sentence as a task
+--------------------------
+  Aparajita Hall: 16 h of work, shift S2 (8:00-16:00) = 8 h, so 16 / 8 = 2 worker-shift(s)
+  Bijoy '24 Hall: 16 h of work, shift S2 (8:00-16:00) = 8 h, so 16 / 8 = 2 worker-shift(s)
+  Start: 2026-12-20 (Sunday)
+  Days: 1 (given with --days).
+
+4. Generator fields (one line per place)
+-----------------------------------------
+  Line 1: 2026-12-20 | Cleaner / Sweeper | 2 person(s) | shift S2 | work hall_toilets_washrooms | Aparajita Hall
+  Line 2: 2026-12-20 | Cleaner / Sweeper | 2 person(s) | shift S2 | work hall_toilets_washrooms | Bijoy '24 Hall
+
+5. Places to fill and the allowed workers
+------------------------------------------
+  Places to fill: 4 (2 at Aparajita Hall on 2026-12-20 S2, 2 at Bijoy '24 Hall on 2026-12-20 S2)
+  30 workers of role Cleaner / Sweeper; removed: 4 for ASSIGNED, 1 for GENDER, 18 for SKILL, 6 for ZONE
+  Allowed (1):
+    Salma Begum (014): 70.6 taka/hour, 320 past hours, S2 is no feeling
+
+6. The request is not possible
+-------------------------------
+  CLN at Aparajita Hall: On 2026-12-20, only 1 allowed worker(s) but 2 needed for S2 [HC-1]
+    Smallest fix: add 1 more allowed worker(s), or ask for 1 person(s).
+  CLN at Bijoy '24 Hall: On 2026-12-20, only 1 allowed worker(s) but 2 needed for S2 [HC-1]
+    Smallest fix: add 1 more allowed worker(s), or ask for 1 person(s).
+

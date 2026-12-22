@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -156,6 +157,82 @@ def test_checker_finds_a_broken_rule(data, state):
     snap, prob = points_problem(data, state)
     bad = ks.Individual(chrom_of(prob, ["009", "009", "012", "029"]))
     assert any(e.startswith("HC-7") for e in ks.check_schedule(ks.decode(prob, bad), prob.spec, snap))
+
+
+# ── Task 6: assign, delete, infeasibility, console ─────────────────────────────────────
+
+FAST = {"pop_size": 20, "generations": 40}
+
+
+def generate_points(data, state, params=None):
+    snap = ks.make_snap(data, state)
+    sz = ks.size_task(ks.read_request(POINTS, data, DAY), DAY, snap, 42, 7, params)
+    return snap, sz
+
+
+def cost_variant(sz):
+    return next(v for v in sz.result.variants if v.label == "Cost")
+
+
+def test_assign_points_cost(data, state):
+    snap, sz = generate_points(data, state)
+    v = cost_variant(sz)
+    assert sorted({a.staff_id for a in v.assignments}) == ["KU-CLN-009", "KU-CLN-010", "KU-CLN-012", "KU-CLN-029"]
+    sid = ks.assign(state, v, {k: w.version for k, w in snap.workers.items()}, POINTS, DAY)
+    assert sid == "SCH-0001"
+    r = state.staff_rows()["KU-CLN-009"]
+    assert (r.status, r.assigned_hours_week, r.available_hours_week, r.cum_hours_8w, r.cum_shifts_8w, r.version) == \
+        ("Assigned", 8.0, 32.0, 336.0, 42, 2)                                    # Points section 10
+    logs = state.con.execute("SELECT field, old_value, new_value FROM change_log WHERE staff_id = 'KU-CLN-009'").fetchall()
+    assert ("cum_hours_8w", "328", "336") in logs and ("current_status", "Available", "Assigned") in logs
+    assert len(state.committed()) == 4
+
+
+def test_delete_restores_every_value(data, state):
+    before = state.staff_rows()
+    snap, sz = generate_points(data, state, FAST)
+    sid = ks.assign(state, cost_variant(sz), {k: w.version for k, w in snap.workers.items()}, POINTS, DAY)
+    ks.delete(state, sid)
+    after = state.staff_rows()
+    strip = lambda rows: {k: replace(v, version=0) for k, v in rows.items()}   # noqa: E731  the version moves on (stale plans are refused)
+    assert strip(after) == strip(before) and state.committed() == []
+    assert after["KU-CLN-009"].version == 3
+
+
+def test_version_conflict_writes_nothing(data, state):
+    snap, sz = generate_points(data, state, FAST)
+    state.con.execute("UPDATE staff_state SET version = version + 1 WHERE staff_id = 'KU-CLN-012'")   # someone else changed Sufia
+    before = state.staff_rows()
+    with pytest.raises(ks.VersionConflict):
+        ks.assign(state, cost_variant(sz), {k: w.version for k, w in snap.workers.items()}, POINTS, DAY)
+    assert state.staff_rows() == before and state.schedules() == [] and state.committed() == []
+
+
+def test_second_request_is_infeasible_with_the_smallest_fix(data, state):
+    snap, sz = generate_points(data, state, FAST)
+    ks.assign(state, cost_variant(sz), {k: w.version for k, w in snap.workers.items()}, POINTS, DAY)
+    snap = ks.make_snap(data, state)
+    need = ks.needs_of(ks.read_request(POINTS, data, DAY).tasks, data)
+    res = ks.run_request(ks.request_fixed(need, DAY, 1, data, 42), snap, FAST)              # the same request again, 1 day
+    assert res.status == "INFEASIBLE" and res.variants == []
+    apr = next(ln for ln in res.roles["CLN"].lines if ln.line.zone == "Z-APR")
+    assert apr.pool_per_day == {"2026-12-20": 1}                                              # only Salma is left
+    inf = apr.infeasibility
+    assert (inf["binding_constraint"], inf["need_more_workers"], inf["reduce_to_persons"]) == ("HC-1", 1, 1)
+
+
+def test_main_end_to_end(tmp_path, capsys):
+    db = tmp_path / "s.db"
+    assert ks.main([POINTS, "--date", "2026-12-20", "--assign", "cost", "--state", str(db)]) == 0
+    out = capsys.readouterr().out
+    for text in ("Aparajita Hall = Z-APR", "Rehana", "Cost", "Fairness", "Preference", "Balanced", "V = 0", "SCH-0001", "328 -> 336"):
+        assert text in out, text
+    assert ks.main([POINTS, "--date", "2026-12-20", "--days", "1", "--assign", "none", "--state", str(db)]) == 0
+    out = capsys.readouterr().out
+    assert "not possible" in out and "add 1 more allowed worker" in out and "ask for 1 person" in out
+    assert ks.main(["--status", "--state", str(db)]) == 0 and "SCH-0001" in capsys.readouterr().out
+    assert ks.main(["--delete", "SCH-0001", "--state", str(db)]) == 0
+    assert ks.main(["clean the toilets of Mars Hall", "--date", "2026-12-20", "--state", str(db)]) == 2
 
 
 @pytest.mark.parametrize("turn", _reader_items())

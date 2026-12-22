@@ -2310,3 +2310,355 @@ def size_task(r: Reading, start: date, snap: Snap, seed: int, max_days: int, par
             sz.beyond = d
             break
     return sz
+
+
+def request_fixed(need: dict[tuple[str, str, str], int], start: date, d: int, data: Data, seed: int) -> Request:
+    """The request for exactly ``d`` days without the capacity check (``--days``): each place's work spread evenly over the days.
+    Run through ``run_request``, an impossible line comes back with its binding rule and the smallest change."""
+    big = 10 ** 6
+    caps = {k: [big] * d for k in need}
+    x, _ = spread(need, caps, {k[0]: [big] * d for k in need})
+    lines: list[Line] = []
+    for k in sorted(need):
+        per = {start + timedelta(days=i): n for i, n in enumerate(x[k]) if n}
+        lines += [make_line(k[0], k[1], n, tuple(sorted(day for day, m in per.items() if m == n)), data, k[2])
+                  for n in sorted(set(per.values()), reverse=True)]
+    return Request(start, d, lines, seed)
+
+
+# ── assign and delete: ONE transaction each, version check, change log ─────────────────────────────────────────────────
+
+def _num(v: Any) -> str:
+    return f"{float(v):g}"
+
+
+def _log(con: sqlite3.Connection, now: str, action: str, sch: str, staff_id: str, fld: str, old: Any, new: Any) -> None:
+    con.execute("INSERT INTO change_log (at, action, schedule_id, staff_id, field, old_value, new_value) VALUES (?,?,?,?,?,?,?)",
+                (now, action, sch, staff_id, fld, str(old), str(new)))
+
+
+def assign(state: State, variant: Variant, versions: dict[str, int], request_text: str, start: date) -> str:
+    """Store ``variant`` as an Active schedule and update every assigned worker in ONE transaction:
+    status -> Assigned; hours of the week of ``start`` added to assigned_hours_week and taken from available_hours_week;
+    cum_hours_8w, cum_shifts_8w, cum_unpopular_8w (S4 or Fri/Sat) and last_worked_date move on; version + 1; one change_log
+    row per field (old, new). A worker whose version differs from ``versions`` (changed since the schedule was made) makes the
+    whole transaction roll back: VersionConflict, nothing written."""
+    data, con = state.data, state.con
+    rows = sorted(variant.assignments, key=lambda a: (a.date, a.staff_id))
+    now = datetime.now().isoformat(timespec="seconds")
+    plan_week = week_sunday(start)
+    with state.transaction():
+        last = con.execute("SELECT MAX(schedule_id) FROM schedule").fetchone()[0]
+        sch = f"SCH-{(int(last[4:]) + 1 if last else 1):04d}"
+        con.execute("INSERT INTO schedule VALUES (?,?,?,?,?, 'Active')", (sch, now, request_text, variant.label, start.isoformat()))
+        week_h: dict[str, float] = defaultdict(float)
+        delta: dict[str, list] = defaultdict(lambda: [0.0, 0, 0])
+        latest: dict[str, date] = {}
+        for a in rows:
+            unpop = data.shifts[a.shift_id].is_unpopular or day_index(a.date) in data.weekend_days
+            con.execute("INSERT INTO assignment VALUES (?,?,?,?,?,?,?,?, 'Active')",
+                        (sch, a.staff_id, a.date.isoformat(), a.shift_id, a.zone_id, a.subskill_id, a.hours, int(unpop)))
+            if week_sunday(a.date) == plan_week:
+                week_h[a.staff_id] += a.hours
+            dl = delta[a.staff_id]
+            dl[0] += a.hours
+            dl[1] += 1
+            dl[2] += int(unpop)
+            latest[a.staff_id] = max(latest.get(a.staff_id, a.date), a.date)
+        cur = state.staff_rows()
+        conflicts = []
+        for sid in sorted(delta):
+            st, h = cur[sid], week_h.get(sid, 0.0)
+            old_lw = st.last_worked_date
+            new_lw = max(d for d in (latest[sid].isoformat(), old_lw) if d)
+            new = {"status": "Assigned", "assigned_hours_week": st.assigned_hours_week + h,
+                   "available_hours_week": max(0.0, st.available_hours_week - h),
+                   "cum_hours_8w": round(st.cum_hours_8w + delta[sid][0], 1), "cum_shifts_8w": st.cum_shifts_8w + delta[sid][1],
+                   "cum_unpopular_8w": st.cum_unpopular_8w + delta[sid][2], "last_worked_date": new_lw}
+            res = con.execute("UPDATE staff_state SET status=?, assigned_hours_week=?, available_hours_week=?, cum_hours_8w=?, cum_shifts_8w=?, "
+                              "cum_unpopular_8w=?, last_worked_date=?, version=version+1 WHERE staff_id=? AND version=?",
+                              (*new.values(), sid, versions.get(sid, -1)))
+            if res.rowcount != 1:
+                conflicts.append(sid)
+                continue
+            _log(con, now, "ASSIGN", sch, sid, "current_status", st.status, "Assigned")
+            for fld in ("assigned_hours_week", "available_hours_week", "cum_hours_8w", "cum_shifts_8w", "cum_unpopular_8w"):
+                _log(con, now, "ASSIGN", sch, sid, fld, _num(getattr(st, fld)), _num(new[fld]))
+            _log(con, now, "ASSIGN", sch, sid, "last_worked_date", old_lw, new_lw)
+        if conflicts:
+            raise VersionConflict("Changed since the schedule was made: " + ", ".join(conflicts) + ". Nothing was saved; generate again.")
+    return sch
+
+
+def delete(state: State, schedule_id: str) -> list[str]:
+    """Delete an Active schedule in ONE transaction and restore its workers: the history fields go back by the logged deltas;
+    the week hours are recomputed from the Active assignments left in the schedule's week; the status returns to the logged old
+    value when the worker has no other Active assignment; last_worked_date = max(value before the first logged change, latest
+    Active date of the logged schedules). The version moves on, so a plan made before the delete is refused."""
+    con = state.con
+    now = datetime.now().isoformat(timespec="seconds")
+    with state.transaction():
+        row = con.execute("SELECT status, start_date FROM schedule WHERE schedule_id = ?", (schedule_id,)).fetchone()
+        if row is None:
+            raise KeyError(schedule_id)
+        if row[0] != "Active":
+            return []
+        logs = con.execute("SELECT staff_id, field, old_value, new_value FROM change_log WHERE schedule_id = ? AND action = 'ASSIGN' "
+                           "ORDER BY log_id", (schedule_id,)).fetchall()
+        delta: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+        old_status: dict[str, str] = {}
+        for sid, fld, old, new in logs:
+            if fld == "current_status":
+                old_status.setdefault(sid, old)
+            elif fld in ("cum_hours_8w", "cum_shifts_8w", "cum_unpopular_8w"):
+                delta[sid][fld] += float(new) - float(old)
+        con.execute("UPDATE assignment SET status = 'Deleted' WHERE schedule_id = ?", (schedule_id,))
+        con.execute("UPDATE schedule SET status = 'Deleted' WHERE schedule_id = ?", (schedule_id,))
+        week = week_sunday(date.fromisoformat(row[1]))
+        cur = state.staff_rows()
+        restored = []
+        for sid in sorted(set(delta) | set(old_status)):
+            st = cur[sid]
+            others = con.execute("SELECT COUNT(*) FROM assignment WHERE staff_id = ? AND status = 'Active'", (sid,)).fetchone()[0]
+            wk_h = con.execute("SELECT COALESCE(SUM(hours), 0) FROM assignment WHERE staff_id = ? AND status = 'Active' AND date >= ? AND date < ?",
+                               (sid, week.isoformat(), (week + timedelta(days=7)).isoformat())).fetchone()[0]
+            first = con.execute("SELECT old_value FROM change_log WHERE staff_id = ? AND field = 'last_worked_date' ORDER BY log_id LIMIT 1",
+                                (sid,)).fetchone()
+            baseline = None if first is None or first[0] in ("None", "") else first[0]
+            lw = con.execute("SELECT MAX(a.date) FROM assignment a WHERE a.staff_id = ? AND a.status = 'Active' AND a.schedule_id IN "
+                             "(SELECT schedule_id FROM change_log WHERE staff_id = ? AND field = 'last_worked_date')", (sid, sid)).fetchone()[0]
+            new = {"status": old_status.get(sid, "Available") if others == 0 and st.status == "Assigned" else st.status,
+                   "assigned_hours_week": float(wk_h),
+                   "available_hours_week": max(0.0, state.data.staff[sid].max_weekly_hours - float(wk_h)),
+                   "cum_hours_8w": round(st.cum_hours_8w - delta[sid]["cum_hours_8w"], 1),
+                   "cum_shifts_8w": st.cum_shifts_8w - int(delta[sid]["cum_shifts_8w"]),
+                   "cum_unpopular_8w": st.cum_unpopular_8w - int(delta[sid]["cum_unpopular_8w"]),
+                   "last_worked_date": max((d for d in (baseline, lw) if d), default=None)}
+            for fld in STATE_FIELDS:
+                old_v, new_v = getattr(st, fld), new[fld]
+                if str(old_v) != str(new_v):
+                    _log(con, now, "DELETE", schedule_id, sid, fld, old_v, new_v)
+            con.execute("UPDATE staff_state SET status=?, assigned_hours_week=?, available_hours_week=?, cum_hours_8w=?, cum_shifts_8w=?, "
+                        "cum_unpopular_8w=?, last_worked_date=?, version=version+1 WHERE staff_id=?", (*new.values(), sid))
+            restored.append(sid)
+    return restored
+
+
+# ══ 12. CONSOLE OUTPUT AND main() ════════════════════════════════════════════════════════════════════════════════════
+
+def short(sid: str) -> str:
+    return sid.rsplit("-", 1)[-1]
+
+
+def who(snap: Snap, sid: str) -> str:
+    return f"{snap.workers[sid].full_name} ({short(sid)})"
+
+
+def heading(n: int, text: str) -> None:
+    print(f"\n{n}. {text}\n" + "-" * (len(text) + 4))
+
+
+def print_task(r: Reading, need: dict, data: Data, start: date) -> None:
+    heading(3, "The sentence as a task")
+    for (rid, sub, zone), n in sorted(need.items()):
+        sh = data.shifts[campus_shift(rid, data)[0]]
+        h = next(t.hours for t in r.tasks if (t.role_id, t.subskill_id, t.zone_id) == (rid, sub, zone))
+        print(f"  {data.zones[zone].name}: {h:g} h of work, shift {sh.shift_id} ({sh.start_h}:00-{sh.end_h % 24}:00) = {sh.hours} h, "
+              f"so {h:g} / {sh.hours} = {n} worker-shift(s)")
+    print(f"  Start: {start.isoformat()} ({start:%A})")
+
+
+def print_sizing(sz: Sizing) -> None:
+    for t in sz.tried:
+        if t["check"] == "blocked":
+            print(f"  {t['days']} day(s): not possible ({t['reason']}).")
+        else:
+            print(f"  {t['days']} day(s): enough free workers; memetic run: {t['search']}.")
+    if sz.days:
+        print(f"  So {sz.days} day(s) is the fewest that works.")
+
+
+def print_lines(req: Request, data: Data) -> None:
+    heading(4, "Generator fields (one line per place)")
+    for i, ln in enumerate(req.lines, 1):
+        days = ", ".join(d.isoformat() for d in ln.days) if ln.days else "every day"
+        print(f"  Line {i}: {days} | {data.roles[ln.role].role_name} | {ln.persons} person(s) | shift {', '.join(ln.shifts)} | "
+              f"work {ln.skill} | {data.zones[ln.zone].name if ln.zone else '-'}")
+
+
+def print_pool(res: MultiResult, snap: Snap) -> None:
+    data = snap.data
+    heading(5, "Places to fill and the allowed workers")
+    for rid, r in res.roles.items():
+        spec = r.pd.spec
+        total = sum(s.count for s in spec.slots)
+        role_n = sum(1 for w in snap.workers.values() if w.role_id == rid)
+        print(f"  Places to fill: {total} ({', '.join(f'{s.count} at {data.zones[spec.lines[s.line_id].zone].name} on {s.assign_date} {s.shift.shift_id}' for s in spec.slots)})")
+        removed = Counter(e.code for e in r.pd.excluded if e.code != "ROLE")
+        print(f"  {role_n} workers of role {data.roles[rid].role_name}; removed: " +
+              (", ".join(f"{n} for {code}" for code, n in sorted(removed.items())) or "none"))
+        shift_ids = sorted({s.shift.shift_id for s in spec.slots})
+        print(f"  Allowed ({len(r.pd.pool)}):")
+        for w in r.pd.pool:
+            pr = data.prefs.get(w.staff_id)
+            feel = {0: "1st choice", 1: "2nd choice", 2: "no feeling", 3: "avoids it"}[rank_penalty(shift_ids[0], pr)]
+            print(f"    {who(snap, w.staff_id)}: {w.hourly_rate:g} taka/hour, {w.cum_hours_8w:g} past hours, {shift_ids[0]} is {feel}")
+        for wmsg in r.pd.warnings:
+            print(f"  Warning: {wmsg}")
+
+
+def print_variants(res: MultiResult, snap: Snap) -> None:
+    heading(6, "Four schedules (smaller is better; V = broken rules)")
+    for r in res.roles.values():
+        if r.pareto:
+            m = r.pareto.meta
+            print(f"  Memetic NSGA-II for {r.role_id}: {m['generations']} generations, {m['evaluations']} schedules scored, "
+                  f"front of {len(r.pareto.front)} schedule(s), {m['elapsed_s']:.1f} s")
+    for k, v in enumerate(res.variants, 1):
+        f1, f2, f3 = v.scores()
+        print(f"\n  [{k}] {v.label}: f1 cost = {f1:.1f} taka, f2 fairness = {f2:.2f}, f3 dislike = {f3:.1f}, V = 0")
+        by_place: dict[tuple, list[str]] = defaultdict(list)
+        for a in v.assignments:
+            by_place[(a.date, a.shift_id, a.zone_id)].append(who(snap, a.staff_id))
+        for (d, sh, z), names in sorted(by_place.items()):
+            print(f"      {d} {sh} {snap.data.zones[z].name if z else ''}: {', '.join(names)}")
+    print("\n  Every schedule above was checked again against every hard rule by a separate checker.")
+
+
+def print_infeasible(findings: list[dict], data: Data) -> None:
+    heading(6, "The request is not possible")
+    for f in findings:
+        place = f" at {data.zones[f['zone']].name}" if f.get("zone") else ""
+        print(f"  {f['role_id']}{place}: {f['message']}" + (f" [{f['binding']}]" if f.get("binding") else ""))
+        print(f"    Smallest fix: {f['minimum_change']}.")
+
+
+def print_assigned(state: State, sch: str, snap: Snap) -> None:
+    heading(7, f"Assigned as {sch}: the stored data changed")
+    rows = state.con.execute("SELECT staff_id, field, old_value, new_value FROM change_log WHERE schedule_id = ? AND action = 'ASSIGN' "
+                             "ORDER BY staff_id, log_id", (sch,)).fetchall()
+    by: dict[str, list[str]] = defaultdict(list)
+    for sid, fld, old, new in rows:
+        by[sid].append(f"{fld} {old} -> {new}")
+    ver = state.staff_rows()
+    for sid, ch in by.items():
+        print(f"  {who(snap, sid)}: " + "; ".join(ch) + f"; version {ver[sid].version - 1} -> {ver[sid].version}")
+    print("  Every change is in the change log (old value, new value); --delete uses it to put everything back.")
+
+
+def print_status(state: State) -> None:
+    print("Schedules:")
+    for sid, at, variant, start, status in state.schedules():
+        n = state.con.execute("SELECT COUNT(*) FROM assignment WHERE schedule_id = ?", (sid,)).fetchone()[0]
+        print(f"  {sid}  {status:8} {variant:10} start {start}  {n} assignment(s)  made {at}")
+    busy = [r for r in state.staff_rows().values() if r.status != "Available" or r.version > 1]
+    print(f"Workers changed since the start ({len(busy)}):")
+    for r in busy:
+        print(f"  {r.staff_id}: {r.status}, {r.assigned_hours_week:g} h this week, {r.available_hours_week:g} h free, "
+              f"{r.cum_hours_8w:g} past hours, version {r.version}")
+
+
+def choose_variant(res: MultiResult, how: str | None) -> Variant | None:
+    if how is None:
+        try:
+            how = input("\nAssign which schedule? [1-4, or n for none] > ").strip().lower()
+        except EOFError:
+            how = "n"
+    names = {v.label.lower(): v for v in res.variants}
+    if how in names:
+        return names[how]
+    if how.isdigit() and 1 <= int(how) <= len(res.variants):
+        return res.variants[int(how) - 1]
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="KU Console Scheduler (synthetic data): one request sentence in, four schedules out.")
+    ap.add_argument("request", nargs="?", help="the request sentence, e.g. \"clean the toilets of Aparajita Hall\"")
+    ap.add_argument("--date", help="today, YYYY-MM-DD (the start when the sentence names none)")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--days", type=int, help="use exactly this many days (1-7) and skip the search for the fewest days")
+    ap.add_argument("--assign", help="cost | fairness | preference | balanced | 1-4 | none (default: ask)")
+    ap.add_argument("--delete", metavar="SCHEDULE_ID")
+    ap.add_argument("--status", action="store_true")
+    ap.add_argument("--reset", action="store_true", help="rebuild the stored state from the CSV files")
+    ap.add_argument("--state", default=str(STATE_PATH), help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    data = load_data()
+    state = State.open(Path(a.state), data, reset=a.reset)
+    try:
+        if a.reset and not a.request:
+            print("State rebuilt from data/ku_campus (synthetic data).")
+            return 0
+        if a.delete:
+            try:
+                back = delete(state, a.delete)
+            except KeyError:
+                print(f"No schedule {a.delete}.")
+                return 2
+            print(f"{a.delete} deleted; restored {len(back)} worker(s): {', '.join(back) or '-'}.")
+            return 0
+        if a.status:
+            print_status(state)
+            return 0
+        text = a.request or input("Request > ").strip()
+        txt_date = a.date or input("Date (YYYY-MM-DD, empty = today) > ").strip()
+        today = date.fromisoformat(txt_date) if txt_date else date.today()
+        return run_console(text, today, a, data, state)
+    finally:
+        state.close()
+
+
+def run_console(text: str, today: date, a: argparse.Namespace, data: Data, state: State) -> int:
+    print(f"Request: \"{text}\"   Date: {today.isoformat()} ({today:%A})   Seed: {a.seed}")
+    print("Data: data/ku_campus (synthetic, made for this study).")
+    heading(2, "Reading the sentence")
+    r = read_request(text, data, today)
+    for s in r.steps:
+        print("  " + s)
+    if r.error:
+        print(f"\n  Not understood: {r.error}")
+        return 2
+    start = r.start or today
+    snap = make_snap(data, state)
+    need = needs_of(r.tasks, data)
+    print_task(r, need, data, start)
+    if a.days:
+        if not 1 <= a.days <= 7:
+            print("  --days must be 1 to 7.")
+            return 2
+        req = request_fixed(need, start, a.days, data, a.seed)
+        res = run_request(req, snap)
+        print(f"  Days: {a.days} (given with --days).")
+        findings = findings_of(res) if res.status != "SOLVED" else []
+    else:
+        sz = size_task(r, start, snap, a.seed, r.max_days or int(data.config.get("campus_max_horizon_days", 14)))
+        print_sizing(sz)
+        if sz.days is None:
+            print_infeasible(sz.findings, data)
+            if sz.beyond:
+                print(f"  A request of {sz.beyond} days would pass the capacity check (more than 7 days: split it into weeks).")
+            return 0
+        req, res, findings = sz.request, sz.result, []
+    print_lines(req, data)
+    print_pool(res, snap)
+    if findings:
+        print_infeasible(findings, data)
+    if not res.variants:
+        return 0
+    print_variants(res, snap)
+    v = choose_variant(res, a.assign)
+    if v is None:
+        print("  Nothing assigned.")
+        return 0
+    try:
+        sch = assign(state, v, {k: w.version for k, w in snap.workers.items()}, text, start)
+    except VersionConflict as e:
+        print(f"  {e}")
+        return 1
+    print_assigned(state, sch, snap)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
