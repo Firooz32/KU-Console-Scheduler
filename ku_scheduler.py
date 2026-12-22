@@ -257,15 +257,26 @@ class Settings:
     num_days: int
     seed: int
     assign: str = "none"                # which of the four schedules is assigned after the run (Cost ... Balanced), or none
+    auto_start: bool = False            # start_date was empty: today (or the day after the last assigned shift), cell kept empty
 
 
 def load_settings(folder: Path = DATA_DIR) -> Settings:
-    """Read Settings.csv (columns setting, value). A bad cell raises ValueError naming it."""
-    cells = {r["setting"].strip(): r["value"].strip() for r in _rows(folder, "Settings.csv")}
-    try:
-        start = date.fromisoformat(cells["start_date"])
-    except (KeyError, ValueError):
-        raise ValueError(f"Settings.csv start_date must be a date like 2026-12-20, got {cells.get('start_date')!r}") from None
+    """Read Settings.csv (columns setting, value). A bad cell raises ValueError naming it. An empty start_date means today,
+    or the day after the last assigned shift when that is later, so no day is planned twice."""
+    cells = {r["setting"].strip(): (r["value"] or "").strip() for r in _rows(folder, "Settings.csv")}
+    auto_start = not cells.get("start_date")
+    if auto_start:
+        start = date.today()
+        if (folder / ASSIGNED_FILE).exists():
+            last = max((date.fromisoformat(r["date"]) for r in _rows(folder, ASSIGNED_FILE)), default=None)
+            if last is not None and last >= start:
+                start = last + timedelta(days=1)
+    else:
+        try:
+            start = date.fromisoformat(cells["start_date"])
+        except ValueError:
+            raise ValueError(f"Settings.csv start_date must be a date like 2026-12-20 or empty for today, "
+                             f"got {cells['start_date']!r}") from None
     out = {}
     for key, default in (("num_days", None), ("seed", "42")):
         raw = cells.get(key, default)
@@ -276,7 +287,7 @@ def load_settings(folder: Path = DATA_DIR) -> Settings:
     assign = {x.lower(): x for x in (*LABELS, "none")}.get(raw.lower())
     if assign is None:
         raise ValueError(f"Settings.csv assign_schedule must be Cost, Fairness, Preference, Balanced or none, got {raw!r}")
-    return Settings(start, out["num_days"], out["seed"], assign)
+    return Settings(start, out["num_days"], out["seed"], assign, auto_start)
 
 
 # ══ 4. SNAPSHOT, REQUEST LINES AND THEIR EXPANSION ═════════════════════════════════════════════════════════════════════
@@ -1821,7 +1832,7 @@ def assign_schedule(folder: Path, data: Data, settings: Settings, res: MultiResu
     with open(folder / "Settings.csv", encoding="utf-8-sig", newline="") as f:
         set_rows = [r for r in csv.DictReader(f) if any((x or "").strip() for x in r.values())]
     for r in set_rows:
-        if r["setting"].strip() == "start_date":
+        if r["setting"].strip() == "start_date" and not settings.auto_start:   # an empty cell stays empty: today next time
             r["value"] = (settings.start + timedelta(days=settings.num_days)).isoformat()
     data.memory_rows = data.memory_rows + memory_rows_of(res, sch)
     targets = [folder / ASSIGNED_FILE, folder / "Staff.csv", folder / "Settings.csv", folder / MEMORY_FILE]
@@ -1946,6 +1957,8 @@ def main(argv: list[str] | None = None, params: dict | None = None) -> int:
         print(f"Input error: {e if not isinstance(e, KeyError) else f'missing column {e}'}")
         return 2
     print(f"KU Console Scheduler. Data: {folder} (synthetic, made for this study).")
+    if settings.auto_start:
+        print(f"  Settings.csv start_date is empty: planning from {settings.start} (today, or the day after the last assigned shift).")
     print_tasks(req, data)
     if not req.lines:
         print("  There are no tasks in University_Tasks.csv: nothing to schedule.")

@@ -14,7 +14,8 @@ folder is read-only: never change it. It serves as the reference and the test or
   - `Staff.csv` and the files around it: the staff;
   - `Settings.csv`: `start_date`, `num_days`, `seed` and `assign_schedule` (Cost/Fairness/Preference/Balanced/none).
 - Every task in the list is scheduled at once. It works for any number of tasks and any `num_days` of at least 1.
-- Owner (2026-12-22): the assign step stays as in the old version. The named schedule is assigned after the run: `Schedule_Assignments.csv`, `Staff.csv` history/week state, `Schedule_Memory.csv`, `start_date` moved on. The next run uses them (carry-in, history, memory).
+- Owner (2026-12-22): the assign step stays as in the old version. The named schedule is assigned after the run: `Schedule_Assignments.csv`, `Staff.csv` history/week state, `Schedule_Memory.csv`, `start_date` moved on.
+- Owner (2026-12-22): an empty `start_date` means today (or the day after the last assigned shift if later) and stays empty after assign. The shipped sheet keeps 2026-12-20 so the thesis runs repeat. The next run uses them (carry-in, history, memory).
 - What matters is the method on paper and its implementation.
 - The method must stay identical to the previous version:
   - memetic NSGA-II: population 50, 200 generations, crossover 0.9, mutation 0.15, local search 0.2 with a budget of 8;
@@ -25,8 +26,8 @@ folder is read-only: never change it. It serves as the reference and the test or
 ```
 $py = "..\KU_Staff_Scheduling_Thesis\backend\.venv\Scripts\python.exe"   # Python 3.12 with numpy and pytest
 & $py ku_scheduler.py --data <copy>                     # about 45-60 s; output like docs/sample_run.txt. On data/ku_campus itself it CHANGES the sheets (assign step)
-& $py -m pytest -q tests/test_ku_scheduler.py           # fast: 30 passed
-& $py -m pytest -q                                      # plus the comparison with the old version: 35 passed, about 9 min
+& $py -m pytest -q tests/test_ku_scheduler.py           # fast: 32 passed
+& $py -m pytest -q                                      # plus the comparison with the old version: 37 passed, about 9 min
 & $py tests/measure_time.py                             # rewrites docs/timing.md (about 12 min)
 python docs/thesis/check_thesis.py                      # thesis numbers, citations, references (system Python)
 python docs/thesis/build_thesis.py docs/thesis/dist/KU_Thesis_Console_Scheduler.docx   # Word file (system Python)

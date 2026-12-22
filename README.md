@@ -30,7 +30,7 @@ python -m pytest -q                               # with the comparison against 
 
 | File | What it holds |
 |---|---|
-| `data/ku_campus/Settings.csv` | `start_date`, `num_days` (any whole number of at least 1), `seed` (the same seed and input give the same output) and `assign_schedule` (`Cost`, `Fairness`, `Preference`, `Balanced` or `none`; shipped: `Balanced`) |
+| `data/ku_campus/Settings.csv` | `start_date` (`2026-12-20` form; empty = today, or the day after the last assigned shift if that is later), `num_days` (any whole number of at least 1), `seed` (the same seed and input give the same output) and `assign_schedule` (`Cost`, `Fairness`, `Preference`, `Balanced` or `none`; shipped: `Balanced`) |
 | `data/ku_campus/University_Tasks.csv` | The tasks. Every row is scheduled. Delete or add rows to change the number of tasks. |
 | `data/ku_campus/Staff.csv` and the files next to it | The staff and their rules: availability, skills, preferences, leave and places |
 
@@ -59,7 +59,7 @@ With `assign_schedule` set to one of the four schedules, the run then writes:
 | `Schedule_Assignments.csv` | the shifts of the assigned schedule are added (created by the first assignment) |
 | `Staff.csv` | 8-week hours, shifts and unpopular shifts, last worked date, this week's hours and status, and the derived fairness columns |
 | `Schedule_Memory.csv` | the four schedules of every role, used as starting points by the next run with the same request structure |
-| `Settings.csv` | `start_date` moves to the day after the period |
+| `Settings.csv` | a filled `start_date` moves to the day after the period; an empty one stays empty |
 
 The next run counts the assigned shifts for the weekly cap, the rest rule and one shift per day, and its fairness objective
 reads the new history. These are the rules of the previous version's assign step and schedule memory.

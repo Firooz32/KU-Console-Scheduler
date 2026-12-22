@@ -297,6 +297,24 @@ def test_second_run_starts_from_the_updated_sheets(tmp_path, capsys):
     assert "1 schedule(s) already assigned" in out and "every schedule passed the independent check" in out
 
 
+def test_empty_start_date_means_today(tmp_path):
+    d = copy_data(tmp_path, settings="setting,value\nstart_date,\nnum_days,3\nseed,42\n")
+    assert ks.load_settings(d).start == date.today()
+    (d / "Settings.csv").write_text("setting,value\nnum_days,3\nseed,42\n", encoding="utf-8")   # row missing: also today
+    assert ks.load_settings(d).start == date.today()
+
+
+def test_empty_start_date_after_assign_stays_empty_and_skips_assigned_days(tmp_path, capsys):
+    from datetime import timedelta
+    d = copy_data(tmp_path, tasks=TWO_TASKS, settings="setting,value\nstart_date,\nnum_days,3\nseed,42\nassign_schedule,Balanced\n")
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    assert {r["setting"]: r["value"] for r in _csv(d / "Settings.csv")}["start_date"] == ""       # still empty: today next time
+    last = max(r["date"] for r in _csv(d / "Schedule_Assignments.csv"))
+    assert ks.load_settings(d).start == date.fromisoformat(last) + timedelta(days=1)           # no day is planned twice
+    assert ks.load_settings(d).start == date.today() + timedelta(days=3)
+    assert "start_date is empty" in capsys.readouterr().out
+
+
 def test_assign_none_changes_no_file(tmp_path):
     d = copy_data(tmp_path, tasks=TWO_TASKS, settings="setting,value\nstart_date,2026-12-20\nnum_days,3\nseed,42\nassign_schedule,none\n")
     before = {p.name: p.read_bytes() for p in d.iterdir()}
