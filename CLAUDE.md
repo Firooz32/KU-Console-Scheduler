@@ -1,0 +1,52 @@
+# CLAUDE.md: KU Console Scheduler (thesis, final form)
+
+Read `docs/RESUME.md` first. It holds the current state, what is done and what is next.
+
+## What this is
+This is the software part of a Khulna University thesis on scheduling non-teaching staff. It is one Python file,
+`ku_scheduler.py`, that runs in the console. The previous web version lives in `../KU_Staff_Scheduling_Thesis`. That
+folder is read-only: never change it. It serves as the reference and the test oracle.
+
+## The supervisor's rules (meeting 2026-12-22; do not undo them)
+- This is not a product: no UI, no typed input, no chat, no selecting or choosing.
+- The inputs are spreadsheets (CSV that opens in Excel):
+  - `data/ku_campus/University_Tasks.csv`: the tasks;
+  - `Staff.csv` and the files around it: the staff;
+  - `Settings.csv`: `start_date`, `num_days` and `seed`.
+- Every task in the list is scheduled at once. It works for any number of tasks and any `num_days` of at least 1.
+- What matters is the method on paper and its implementation.
+- The method must stay identical to the previous version:
+  - memetic NSGA-II: population 50, 200 generations, crossover 0.9, mutation 0.15, local search 0.2 with a budget of 8;
+  - Deb's constrained domination;
+  - 4 representatives: Cost, Fairness, Preference and Balanced (knee).
+
+## Commands (Windows PowerShell, from this folder)
+```
+$py = "..\KU_Staff_Scheduling_Thesis\backend\.venv\Scripts\python.exe"   # Python 3.12 with numpy and pytest
+& $py ku_scheduler.py                                   # about 45 s; full output like docs/sample_run.txt
+& $py -m pytest -q tests/test_ku_scheduler.py           # fast: 24 passed, about 15 s
+& $py -m pytest -q                                      # plus the comparison with the old version: 28 passed, about 5 min
+& $py tests/measure_time.py                             # rewrites docs/timing.md (about 12 min)
+```
+
+## Rules for working here
+- **Data:**
+  - The data is synthetic. Say so, and never call it real.
+  - Do not add staff to the shipped data. The owner asked, and it was decided against: staff is not the bottleneck (0.3 to 1.9 shifts per allowed worker in 7 days), and adding staff would break the Points numbers and the comparison with the old version. Use a test folder for bigger cases.
+- **Numbers and tests:**
+  - Never claim a number you did not measure.
+  - Never relax or delete a test to make it pass; report the failure.
+  - Any change that can alter optimizer output must keep `tests/test_against_old.py` passing, unless the owner agrees to a change of method.
+  - Skip tests for edits that are certainly safe (docs, wording). Run them when results can change, and say which you skipped.
+- **Git:**
+  - Branch `console-scheduler`, own git repository, no remote yet.
+  - Commit each finished task as its own small commit, staging only that task's files.
+  - Push only when the owner says so.
+  - Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Writing:**
+  - Revise all thesis text with the `humanizer` skill (also follow `humanizer-v3`).
+  - Use simple, short sentences, British spelling and IEEE numbered citations.
+  - No dashes as punctuation, no not-X-but-Y, no stock AI words.
+- **Updates:** give a short progress update about every 10 minutes during long runs. After each task, give a short summary of what changed, the tests run with their results, and what is next.
+- **No new dependencies** without asking. openpyxl is not installed, which is why the spreadsheets are CSV.
+- **Old repository AGENTS.md:** its domain rules (`../KU_Staff_Scheduling_Thesis/AGENTS.md`) still apply to the method. Its web/FastAPI/React parts do not apply here.
