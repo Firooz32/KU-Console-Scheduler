@@ -1,0 +1,1056 @@
+{
+ "meta": {
+  "today": "2026-10-11 (a Sunday; the planning date of the test calendar)",
+  "synthetic": "All sentences are written by the thesis author for the synthetic KU campus dataset; none comes from real users.",
+  "kinds_per_set": {
+   "plain": 8,
+   "multi": 5,
+   "place_kind": 6,
+   "time": 6,
+   "whole": 4,
+   "misspelt": 5,
+   "followup": 3,
+   "question": 3
+  },
+  "label_rules": [
+   "work = sub-skill id from data/ku_campus/SubSkills.csv; zones = the exact set of zone ids the sentence asks for (all halls = the five halls; 'all' with no kind of place = every zone valid for the work).",
+   "A work with exactly one valid zone needs no place in the sentence (pump station, university bus).",
+   "start = ISO date or null when the sentence gives none; relative dates are resolved against today.",
+   "max_days = a deadline or a horizon ('within 3 days', 'for 2 days') of an ordinary job; num_days = days of a whole-university request.",
+   "hours = hours at each place or null when not stated.",
+   "question = true when the sentence cannot be turned into a plan without asking (place matches nothing, place missing for a work with several valid places, number of days missing for a whole-university request).",
+   "A two-turn item is a conversation: turn 2 is read with turn 1 as context; both turns are scored."
+  ],
+  "scoring": "backend/experiments/e2_reader_accuracy.py (written with the reader; the targets are in docs/PLAN_V11.md section 3.4d).",
+  "freeze": "The test set is run once after the reader work on the development set is finished and is never edited afterwards.",
+  "round": "2 (V12), written and labelled on 2026-12-20 before any reader change; new wording, same kinds and label rules"
+ },
+ "set": "r2_test",
+ "items": [
+  {
+   "id": "R2T01",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "wash the latrines of Khan Bahadur Ahsanullah Hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-KBA"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T02",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "repair the fans and switches in Aparajita Hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "building_electrical_wiring",
+        "zones": [
+         "Z-APR"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T03",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "clean the corridors and rooms of Bijoy 24 Hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_student_rooms",
+        "zones": [
+         "Z-B24"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T04",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "fix the blocked drain in academic building 3",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "sewerage_line_maintenance",
+        "zones": [
+         "Z-AB3"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T05",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "service the air conditioners in the central library",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "ac_lab_equipment_power",
+        "zones": [
+         "Z-LIB"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T06",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "operate the water pump",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "deep_tubewell_pump_ops",
+        "zones": [
+         "Z-ENG"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T07",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "clean the dean office in the new admin building",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "admin_building_rooms",
+        "zones": [
+         "Z-NADM"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T08",
+   "kind": "plain",
+   "turns": [
+    {
+     "text": "supervise the kitchen of the cafeteria",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_dining_kitchen_ops",
+        "zones": [
+         "Z-CAF"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T09",
+   "kind": "multi",
+   "turns": [
+    {
+     "text": "mop the toilets and sweep the student rooms of Khan Jahan Ali Hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-KJA"
+        ],
+        "hours": null
+       },
+       {
+        "sub_skill": "hall_student_rooms",
+        "zones": [
+         "Z-KJA"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T10",
+   "kind": "multi",
+   "turns": [
+    {
+     "text": "repair the street lights on the central field and the wiring of the guest house",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "campus_street_lights",
+        "zones": [
+         "Z-FLD"
+        ],
+        "hours": null
+       },
+       {
+        "sub_skill": "building_electrical_wiring",
+        "zones": [
+         "Z-GST"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T11",
+   "kind": "multi",
+   "turns": [
+    {
+     "text": "prune the flowers at the guest house and mow the lawn at the central field",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "flower_garden_pruning",
+        "zones": [
+         "Z-GST"
+        ],
+        "hours": null
+       },
+       {
+        "sub_skill": "field_grass_mowing",
+        "zones": [
+         "Z-FLD"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T12",
+   "kind": "multi",
+   "turns": [
+    {
+     "text": "sanitise the medical center, then clean the provost office of Bijoy 24 Hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "medical_lab_sanitation",
+        "zones": [
+         "Z-MED"
+        ],
+        "hours": null
+       },
+       {
+        "sub_skill": "hall_provost_office",
+        "zones": [
+         "Z-B24"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T13",
+   "kind": "multi",
+   "turns": [
+    {
+     "text": "fix the leaking taps in academic building 2 and the AC in the central research lab",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_academic_plumbing",
+        "zones": [
+         "Z-AB2"
+        ],
+        "hours": null
+       },
+       {
+        "sub_skill": "ac_lab_equipment_power",
+        "zones": [
+         "Z-CRL"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T14",
+   "kind": "place_kind",
+   "turns": [
+    {
+     "text": "clean the washrooms of every male hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-BRA",
+         "Z-KBA",
+         "Z-KJA"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T15",
+   "kind": "place_kind",
+   "turns": [
+    {
+     "text": "repair the lights and fans in all halls",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "building_electrical_wiring",
+        "zones": [
+         "Z-APR",
+         "Z-B24",
+         "Z-BRA",
+         "Z-KBA",
+         "Z-KJA"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T16",
+   "kind": "place_kind",
+   "turns": [
+    {
+     "text": "clean the faculty rooms of all academic buildings except building 2",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "teachers_offices",
+        "zones": [
+         "Z-AB1",
+         "Z-AB3",
+         "Z-AB4"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T17",
+   "kind": "place_kind",
+   "turns": [
+    {
+     "text": "mow the grass in the female halls",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "field_grass_mowing",
+        "zones": [
+         "Z-APR",
+         "Z-B24"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T18",
+   "kind": "place_kind",
+   "turns": [
+    {
+     "text": "clean the rooms of both admin buildings",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "admin_building_rooms",
+        "zones": [
+         "Z-NADM",
+         "Z-OADM"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T19",
+   "kind": "place_kind",
+   "turns": [
+    {
+     "text": "fix the pipes in academic buildings 1 and 4",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_academic_plumbing",
+        "zones": [
+         "Z-AB1",
+         "Z-AB4"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T20",
+   "kind": "time",
+   "turns": [
+    {
+     "text": "clean the bathrooms of Bijoy 24 Hall on Wednesday",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-B24"
+        ],
+        "hours": null
+       }
+      ],
+      "start": "2026-10-14",
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T21",
+   "kind": "time",
+   "turns": [
+    {
+     "text": "mow the central field within four days",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "field_grass_mowing",
+        "zones": [
+         "Z-FLD"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T22",
+   "kind": "time",
+   "turns": [
+    {
+     "text": "clean the student rooms of Aparajita Hall, 6 hours at each place",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_student_rooms",
+        "zones": [
+         "Z-APR"
+        ],
+        "hours": 6
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T23",
+   "kind": "time",
+   "turns": [
+    {
+     "text": "from the day after tomorrow, prune the flowers at the guest house",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "flower_garden_pruning",
+        "zones": [
+         "Z-GST"
+        ],
+        "hours": null
+       }
+      ],
+      "start": "2026-10-13",
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T24",
+   "kind": "time",
+   "turns": [
+    {
+     "text": "repair the wiring of the central library on 2026-10-22 within 2 days",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "building_electrical_wiring",
+        "zones": [
+         "Z-LIB"
+        ],
+        "hours": null
+       }
+      ],
+      "start": "2026-10-22",
+      "max_days": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T25",
+   "kind": "time",
+   "turns": [
+    {
+     "text": "trim the branches at the main gate for 3 days starting Saturday",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "campus_tree_drain_clearing",
+        "zones": [
+         "Z-GATE"
+        ],
+        "hours": null
+       }
+      ],
+      "start": "2026-10-17",
+      "max_days": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T26",
+   "kind": "whole",
+   "turns": [
+    {
+     "text": "make the schedule of the entire campus for five days",
+     "expect": {
+      "question": false,
+      "whole_university": true,
+      "num_days": 5,
+      "jobs": [],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T27",
+   "kind": "whole",
+   "turns": [
+    {
+     "text": "assign every university task for 3 days from Monday",
+     "expect": {
+      "question": false,
+      "whole_university": true,
+      "num_days": 3,
+      "jobs": [],
+      "start": "2026-10-12",
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T28",
+   "kind": "whole",
+   "turns": [
+    {
+     "text": "schedule all work in the university for one day tomorrow",
+     "expect": {
+      "question": false,
+      "whole_university": true,
+      "num_days": 1,
+      "jobs": [],
+      "start": "2026-10-12",
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T29",
+   "kind": "whole",
+   "turns": [
+    {
+     "text": "cover all university tasks for a full week",
+     "expect": {
+      "question": false,
+      "whole_university": true,
+      "num_days": 7,
+      "jobs": [],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T30",
+   "kind": "misspelt",
+   "turns": [
+    {
+     "text": "clean the washroms of Bijoy hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-B24"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T31",
+   "kind": "misspelt",
+   "turns": [
+    {
+     "text": "repare the pipes in acadmic bulding 2",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_academic_plumbing",
+        "zones": [
+         "Z-AB2"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T32",
+   "kind": "misspelt",
+   "turns": [
+    {
+     "text": "prun the flowrs at the gest house",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "flower_garden_pruning",
+        "zones": [
+         "Z-GST"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T33",
+   "kind": "misspelt",
+   "turns": [
+    {
+     "text": "clean the studnt rooms of Aparajeeta hall",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_student_rooms",
+        "zones": [
+         "Z-APR"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T34",
+   "kind": "misspelt",
+   "turns": [
+    {
+     "text": "sanitze the medicl center",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "medical_lab_sanitation",
+        "zones": [
+         "Z-MED"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T35",
+   "kind": "followup",
+   "turns": [
+    {
+     "text": "clean the toilets of all halls",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-APR",
+         "Z-B24",
+         "Z-BRA",
+         "Z-KBA",
+         "Z-KJA"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    },
+    {
+     "text": "except Bijoy 24 and Aparajita",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "hall_toilets_washrooms",
+        "zones": [
+         "Z-BRA",
+         "Z-KBA",
+         "Z-KJA"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T36",
+   "kind": "followup",
+   "turns": [
+    {
+     "text": "cut the grass at the central field",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "field_grass_mowing",
+        "zones": [
+         "Z-FLD"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    },
+    {
+     "text": "start on Thursday",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "field_grass_mowing",
+        "zones": [
+         "Z-FLD"
+        ],
+        "hours": null
+       }
+      ],
+      "start": "2026-10-15",
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T37",
+   "kind": "followup",
+   "turns": [
+    {
+     "text": "clean the faculty rooms",
+     "expect": {
+      "question": true
+     }
+    },
+    {
+     "text": "academic building 2",
+     "expect": {
+      "question": false,
+      "whole_university": false,
+      "num_days": null,
+      "jobs": [
+       {
+        "sub_skill": "teachers_offices",
+        "zones": [
+         "Z-AB2"
+        ],
+        "hours": null
+       }
+      ],
+      "start": null,
+      "max_days": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T38",
+   "kind": "question",
+   "turns": [
+    {
+     "text": "clean the toilets at the railway station",
+     "expect": {
+      "question": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T39",
+   "kind": "question",
+   "turns": [
+    {
+     "text": "fix the lights",
+     "expect": {
+      "question": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2T40",
+   "kind": "question",
+   "turns": [
+    {
+     "text": "schedule the whole university starting tomorrow",
+     "expect": {
+      "question": true
+     }
+    }
+   ]
+  }
+ ]
+}
