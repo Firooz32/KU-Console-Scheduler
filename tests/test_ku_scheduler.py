@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -151,6 +152,54 @@ def test_bad_task_row_is_named(tmp_path, row, word):
     bad = ks.load_data(copy_data(tmp_path, tasks=HEADER + row + "\n"))
     with pytest.raises(ValueError, match=f"{row[:6]}.*{word}"):
         ks.task_lines(bad, [DAY])
+
+
+# ── Task 3: all tasks at once, console output ──────────────────────────────────────────────────────────────────────
+
+FAST = {"pop_size": 20, "generations": 30}
+TWO_TASKS = (HEADER + "UT-003,\"Washrooms, Aparajita Hall\",CLN,hall_toilets_washrooms,Z-APR,2,4,daily,,Morning,High\n"
+             "UT-013,Medical Center ambulance,DRV,medical_ambulance,Z-MED,8,1,daily,,Night,High\n")
+
+
+def test_main_prints_four_checked_schedules(tmp_path, capsys):
+    d = copy_data(tmp_path, tasks=TWO_TASKS, settings="setting,value\nstart_date,2026-12-20\nnum_days,3\nseed,42\n")
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    out = capsys.readouterr().out
+    for text in ("2 task(s)", "3 day(s)", "UT-003", "UT-013", "Cost", "Fairness", "Preference", "Balanced", "V = 0",
+                 "every schedule passed the independent check"):
+        assert text in out, text
+
+
+def test_ten_days_from_a_wednesday_keeps_every_weekly_cap(data, snap):
+    wed = date(2026, 12, 23)
+    lines = [ln for ln in ks.task_lines(data, [wed + ks.timedelta(days=i) for i in range(10)]) if ln.role == "CLN"]
+    res = ks.run_request(ks.Request(wed, 10, lines, 42), snap, FAST)
+    assert res.status == "SOLVED" and len(res.variants) == 4
+    for v in res.variants:
+        assert ks.check_variant(res, v, snap) == []
+        hours = Counter((a.staff_id, ks.week_sunday(a.date)) for a in v.assignments for _ in range(int(a.hours)))
+        assert {wk for _, wk in hours} == {date(2026, 12, 20), date(2026, 12, 27)}          # two Sunday-Saturday weeks
+        assert all(h <= snap.workers[s].max_weekly_hours + snap.workers[s].overtime_cap_weekly for (s, _), h in hours.items())
+
+
+def test_task_with_too_few_staff_is_reported_and_the_rest_scheduled(tmp_path, capsys):
+    tasks = TWO_TASKS + "UT-022,Guest House upkeep,HCT,guest_house_hospitality,Z-GST,8,6,daily,,Morning,Medium\n"   # 6 a day, 5 HCT staff
+    d = copy_data(tmp_path, tasks=tasks, settings="setting,value\nstart_date,2026-12-20\nnum_days,2\nseed,42\n")
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    out = capsys.readouterr().out
+    assert "cannot be staffed" in out and "UT-022" in out and "HC-1" in out and "Smallest change" in out
+    assert "Balanced" in out and "UT-003" in out
+
+
+def test_no_tasks(tmp_path, capsys):
+    assert ks.main(["--data", str(copy_data(tmp_path, tasks=HEADER))]) == 0
+    assert "no tasks" in capsys.readouterr().out
+
+
+def test_bad_settings_exit_code(tmp_path, capsys):
+    d = copy_data(tmp_path, settings="setting,value\nstart_date,2026-12-20\nnum_days,0\nseed,42\n")
+    assert ks.main(["--data", str(d)]) == 2
+    assert "num_days" in capsys.readouterr().out
 
 
 def test_checker_finds_a_broken_rule(data, snap):

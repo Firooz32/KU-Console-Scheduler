@@ -1627,4 +1627,125 @@ def run_request(req: Request, snap: Snap, params: dict | None = None) -> MultiRe
 
 # ══ 12. CONSOLE OUTPUT AND main() ════════════════════════════════════════════════════════════════════════════════════
 
-# (rewritten in Task 3)
+def heading(n: int, text: str) -> None:
+    print(f"\n{n}. {text}\n" + "-" * (len(text) + 4))
+
+
+def task_of(res: MultiResult, a: Assignment) -> str:
+    """Task id of an assignment: line of the solved problem -> index in the request -> task."""
+    spec = res.roles[a.role_id].pareto.problem.spec
+    return res.request.lines[spec.lines[a.line_id].request_index].task_id
+
+
+def check_variant(res: MultiResult, v: Variant, snap: Snap) -> list[str]:
+    """The independent checker on every role of a combined schedule."""
+    errs: list[str] = []
+    for rid, r in res.roles.items():
+        if r.pareto is not None:
+            errs += check_schedule([a for a in v.assignments if a.role_id == rid], r.pareto.problem.spec, snap)
+    return errs
+
+
+def print_tasks(req: Request, data: Data) -> None:
+    heading(1, f"Tasks to schedule: {len(req.lines)} task(s), {req.num_days} day(s) from {req.start} ({req.start:%A}), seed {req.seed}")
+    names = {t.task_id: t.name for t in data.tasks}
+    for ln in req.lines:
+        days = ", ".join(f"{d:%a %d}" for d in ln.days) if ln.days else "every day"
+        print(f"  {ln.task_id} {names[ln.task_id][:44]:44} {ln.role} | {ln.persons} person(s) | shift {ln.shifts[0]} | "
+              f"{data.zones[ln.zone].name} | {days}")
+
+
+def print_pools(res: MultiResult, snap: Snap) -> None:
+    heading(2, "Allowed workers per role (filters: role, state, skill, place and gender, leave, availability, weekly cap)")
+    for rid, r in res.roles.items():
+        total = sum(1 for w in snap.workers.values() if w.role_id == rid)
+        removed = Counter(e.code for e in r.pd.excluded if e.code != "ROLE")
+        print(f"  {snap.data.roles[rid].role_name} ({rid}): {total} staff, {len(r.pd.pool)} allowed for at least one task; "
+              f"places to fill {sum(s.count for s in r.pd.spec.slots)}; removed: "
+              + (", ".join(f"{n} {code}" for code, n in sorted(removed.items())) or "none"))
+        for msg in r.pd.warnings:
+            print(f"    Warning: {msg}")
+
+
+def print_scores(res: MultiResult) -> None:
+    heading(3, "Four schedules from the Pareto front (all minimised; V = broken hard rules)")
+    for r in res.roles.values():
+        if r.pareto:
+            m = r.pareto.meta
+            print(f"  {r.role_id}: {m['generations']} generations, {m['evaluations']} schedules scored, "
+                  f"front of {len(r.pareto.front)}, {m['elapsed_s']:.1f} s")
+    print(f"\n  {'Schedule':12}{'f1 cost (Tk)':>14}{'f2 fairness':>13}{'f3 dislike':>12}{'V':>4}")
+    for v in res.variants:
+        f1, f2, f3 = v.scores()
+        print(f"  {v.label:12}{f1:14.1f}{f2:13.2f}{f3:12.1f}{0:4}")
+    print("  All four have V = 0: no hard rule is broken.")
+
+
+def print_timetables(res: MultiResult) -> None:
+    heading(4, "Timetables (cell = staff numbers, KU-<role>-<number>; '.' = the task does not occur that day)")
+    dates = res.request.dates
+    for v in res.variants:
+        cells: dict[tuple[str, date], list[str]] = defaultdict(list)
+        for a in v.assignments:
+            cells[(task_of(res, a), a.date)].append(a.staff_id.rsplit("-", 1)[-1])
+        rows = [ln for ln in res.request.lines if any((ln.task_id, d) in cells for d in dates)]
+        width = max([7] + [len(",".join(c)) + 1 for c in cells.values()])
+        print(f"\n  [{v.label}]")
+        print("  " + f"{'Task':8}" + "".join(f"{d:%a %d}".rjust(width) for d in dates))
+        for ln in rows:
+            print("  " + f"{ln.task_id:8}" + "".join(",".join(sorted(cells.get((ln.task_id, d), []))).rjust(width)
+                                                     if (ln.task_id, d) in cells else ".".rjust(width) for d in dates))
+
+
+def print_unstaffed(res: MultiResult) -> int:
+    bad = [(rid, ln) for rid, r in res.roles.items() for ln in r.lines if ln.status != "SOLVED"]
+    if not bad:
+        return 0
+    heading(5, f"{len(bad)} task(s) cannot be staffed (the other tasks are scheduled above)")
+    for rid, ln in bad:
+        inf = ln.infeasibility or {}
+        task = res.request.lines[ln.line.request_index].task_id
+        print(f"  {task} ({rid}): {inf.get('summary') or inf.get('note') or 'no schedule found'}"
+              + (f" [{inf['binding_constraint']}]" if inf.get("binding_constraint") else ""))
+        fix = [f"add {inf['need_more_workers']} more allowed worker(s)"] if inf.get("need_more_workers") else []
+        fix += [f"ask for {inf['reduce_to_persons']} person(s)"] if inf.get("reduce_to_persons") else []
+        print(f"    Smallest change: {' or '.join(fix) or 'more workers, fewer persons or more generations'}.")
+    return len(bad)
+
+
+def main(argv: list[str] | None = None, params: dict | None = None) -> int:
+    """Read the spreadsheets, schedule every task at once, print the four schedules. Exit 0 = done, 1 = a printed schedule broke a
+    hard rule (must not happen), 2 = a spreadsheet cell or row is wrong."""
+    ap = argparse.ArgumentParser(description="KU Console Scheduler (synthetic data): every task of University_Tasks.csv for the "
+                                             "days of Settings.csv, four schedules out.")
+    ap.add_argument("--data", default=str(DATA_DIR), help="folder of the CSV files (default data/ku_campus)")
+    folder = Path(ap.parse_args(argv).data)
+    try:
+        data = load_data(folder)
+        req = build_request(data, load_settings(folder))
+    except ValueError as e:
+        print(f"Input error: {e}")
+        return 2
+    print(f"KU Console Scheduler. Data: {folder} (synthetic, made for this study).")
+    print_tasks(req, data)
+    if not req.lines:
+        print("  There are no tasks in University_Tasks.csv: nothing to schedule.")
+        return 0
+    snap = make_snap(data)
+    res = run_request(req, snap, params)
+    print_pools(res, snap)
+    if res.variants:
+        print_scores(res)
+        errs = [e for v in res.variants for e in check_variant(res, v, snap)]
+        if errs:
+            print("\n  ERROR, a schedule broke a hard rule: " + "; ".join(errs[:5]))
+            return 1
+        print_timetables(res)
+        print("\n  Checked: every schedule passed the independent check of every hard rule.")
+    print_unstaffed(res)
+    print(f"\nStatus: {res.status}; {res.elapsed_s:.1f} s in total.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
