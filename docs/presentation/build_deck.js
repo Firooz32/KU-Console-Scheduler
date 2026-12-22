@@ -35,8 +35,7 @@ pres.defineSlideMaster({
   title: "CONTENT",
   background: { color: C.background1 },
   objects: [
-    { image: { path: FIG("ku_logo.png"), x: 9.18, y: 0.2, w: 0.42, h: 0.55 } },
-    { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.22, w: 8.5, h: 0.66,
+    { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.22, w: 9.0, h: 0.66,
         fontFace: "Century Gothic", fontSize: 32, bold: true, color: C.text2, valign: "middle", margin: 0 }, text: "" } },
     { text: { text: SHORT, options: { x: 0.5, y: 5.28, w: 6.5, h: 0.25, fontSize: 9, color: C.accent5, margin: 0 } } },
   ],
@@ -45,8 +44,6 @@ pres.defineSlideMaster({
   title: "SECTION",
   background: { color: C.text2 },
   objects: [
-    { rect: { x: 8.38, y: 0.28, w: 1.26, h: 1.44, fill: { color: "FFFFFF" } } },
-    { image: { path: FIG("ku_logo.png"), x: 8.55, y: 0.4, w: 0.92, h: 1.2 } },
     { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.35, w: 8.0, h: 0.95,
         fontFace: "Century Gothic", fontSize: 40, bold: true, color: C.background1, valign: "middle", align: "left", margin: 0 }, text: "" } },
   ],
