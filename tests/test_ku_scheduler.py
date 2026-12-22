@@ -232,3 +232,79 @@ def test_checker_finds_a_broken_rule(data, snap):
     prob = points_problem(data, snap)
     bad = ks.Individual(chrom_of(prob, ["009", "009", "012", "029"]))
     assert any(e.startswith("HC-7") for e in ks.check_schedule(ks.decode(prob, bad), prob.spec, snap))
+
+
+# ── assign: the chosen schedule updates the sheets, and the next run starts from them (as in the previous version) ──────
+
+def _csv(path: Path) -> list[dict]:
+    import csv
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+ASSIGN = "setting,value\nstart_date,2026-12-20\nnum_days,3\nseed,42\nassign_schedule,Balanced\n"
+
+
+def test_assign_updates_staff_history_and_week_and_moves_the_start_date(tmp_path, capsys):
+    d = copy_data(tmp_path, tasks=TWO_TASKS, settings=ASSIGN)
+    before = {r["staff_id"]: r for r in _csv(d / "Staff.csv")}
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    assert "Assigned schedule SCH-0001 (Balanced)" in capsys.readouterr().out
+    asg = _csv(d / "Schedule_Assignments.csv")
+    assert asg and {r["schedule_id"] for r in asg} == {"SCH-0001"} and {r["variant"] for r in asg} == {"Balanced"}
+    assert {r["task_id"] for r in asg} == {"UT-003", "UT-013"}
+    after = {r["staff_id"]: r for r in _csv(d / "Staff.csv")}
+    assert list(after) == list(before)                                                       # same rows, same order
+    for sid in {r["staff_id"] for r in asg}:
+        mine = [r for r in asg if r["staff_id"] == sid]
+        hours = sum(float(r["hours"]) for r in mine)
+        a, b = after[sid], before[sid]
+        assert float(a["cum_hours_8w"]) == round(float(b["cum_hours_8w"]) + hours, 1)
+        assert int(a["cum_shifts_8w"]) == int(b["cum_shifts_8w"]) + len(mine)
+        assert int(a["cum_unpopular_8w"]) == int(b["cum_unpopular_8w"]) + sum(r["is_unpopular"] == "1" for r in mine)
+        assert a["last_worked_date"] == max(r["date"] for r in mine)
+        assert a["current_status"] == "Assigned"
+        assert float(a["assigned_hours_this_week"]) == hours                                  # all 3 days lie in the week of 20 Dec
+        assert float(a["available_hours_this_week"]) == max(0.0, float(b["max_weekly_hours"]) - hours)
+        assert float(a["avg_weekly_hours_8w"]) == round(float(a["cum_hours_8w"]) / 8, 1)
+    hist = ("cum_hours_8w", "cum_shifts_8w", "cum_unpopular_8w", "last_worked_date")
+    assert all(after[s][k] == before[s][k] for s in before if s not in {r["staff_id"] for r in asg} for k in hist)
+    fair = ks.fairness_from_rows([(s, r["role_id"], float(r["cum_hours_8w"])) for s, r in after.items()])
+    assert all(float(after[s]["workload_deficit_hours"]) == fair[s] for s in after)        # derived columns recomputed
+    assert {r["setting"]: r["value"] for r in _csv(d / "Settings.csv")}["start_date"] == "2026-12-23"
+    mem = _csv(d / "Schedule_Memory.csv")                     # the four representatives of each role, for the next run
+    assert set(Counter(r["role_id"] for r in mem)) == {"CLN", "DRV"} and max(Counter(r["role_id"] for r in mem).values()) <= 4
+    assert {r["schedule_id"] for r in mem} == {"SCH-0001"}
+
+
+def test_second_run_starts_from_the_updated_sheets(tmp_path, capsys):
+    d = copy_data(tmp_path, tasks=TWO_TASKS, settings=ASSIGN)
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    first = _csv(d / "Schedule_Assignments.csv")
+    data = ks.load_data(d)
+    snap = ks.make_snap(data)
+    some = first[0]
+    w = snap.workers[some["staff_id"]]
+    assert w.committed_on[date.fromisoformat(some["date"])].shift_id == some["shift_id"]   # carry-in of the first schedule
+    assert w.cum_hours_8w == float(next(r for r in _csv(d / "Staff.csv") if r["staff_id"] == some["staff_id"])["cum_hours_8w"])
+    assert sum(len(v) for v in snap.memory.values()) == len(_csv(d / "Schedule_Memory.csv")) > 0
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    rows = _csv(d / "Schedule_Assignments.csv")
+    second = [r for r in rows if r["schedule_id"] == "SCH-0002"]
+    assert rows[:len(first)] == first and second
+    assert min(r["date"] for r in second) == "2026-12-23"                                  # the days after the first schedule
+    out = capsys.readouterr().out
+    assert "1 schedule(s) already assigned" in out and "every schedule passed the independent check" in out
+
+
+def test_assign_none_changes_no_file(tmp_path):
+    d = copy_data(tmp_path, tasks=TWO_TASKS, settings="setting,value\nstart_date,2026-12-20\nnum_days,3\nseed,42\nassign_schedule,none\n")
+    before = {p.name: p.read_bytes() for p in d.iterdir()}
+    assert ks.main(["--data", str(d)], params=FAST) == 0
+    assert {p.name: p.read_bytes() for p in d.iterdir()} == before
+
+
+def test_bad_assign_cell_is_named(tmp_path, capsys):
+    d = copy_data(tmp_path, settings="setting,value\nstart_date,2026-12-20\nnum_days,3\nseed,42\nassign_schedule,Cheapest\n")
+    assert ks.main(["--data", str(d)]) == 2
+    assert "assign_schedule" in capsys.readouterr().out

@@ -15,6 +15,8 @@
 | 4 `tests/test_against_old.py`: identical to the old `campus_chat.whole_university` for 1, 3 and 7 days and a mid-week start (4 passed in 305 s); timing | done | (test commit) + 1361eaa |
 | 5 README, `docs/WALKTHROUGH.md`, `docs/timing.md`, `docs/sample_run.txt`; missing CSV gives exit 2 | done | 1361eaa |
 | Owner test of the code (done by Claude on the owner's request, 2026-12-22): Excel's "CSV UTF-8" BOM gave "missing column", Excel's empty rows crashed the run, a bad number in a task row did not name the task. Fixed in `_rows` and `load_data`; 2 new tests | done | (fix commit) |
+| 7 Assign step restored (owner, 2026-12-22: "everything stays as before; after a schedule is assigned the sheets are updated and the next schedule uses the updated data"). `Settings.csv assign_schedule` (Cost/Fairness/Preference/Balanced/none; shipped Balanced). After the run: shifts appended to `Schedule_Assignments.csv`, `Staff.csv` history (cum_hours/shifts/unpopular_8w, last_worked_date) + week state (old `_target_state` at the schedule's start) + derived fairness columns, `Schedule_Memory.csv` (4 reps per role, old schedule memory, which was ON in the old service), `start_date` moved to end+1. Next run: carry-in from the assigned shifts, roll-over of the week state to its start date, memory seeds (max 8 per signature, newest first). 4 fast tests + 1 differential test (2 weeks vs old assign service). | done | (assign commit) |
+| 8 Thesis updated for Task 7; Section 4.6 checked against the old result files (all numbers found in `docs/results/exact_fronts.md`, `THESIS_RESULTS_NOTES.md`, `hard_comparison.md`); one unsupported phrase fixed (day move "with memory"); title and acknowledgment restored to the old text exactly (only the logo path differs) | done | (thesis commit) |
 | 6 Thesis text: the owner asked (2026-12-22) to rewrite the WHOLE report for the new form with the humanizer and simple sentences, "do what is best" for the place. Done in `docs/thesis/`: Markdown in `src/` (ch1 to ch5, references, appendices) plus front matter, abstract, abbreviations; `dist/KU_Thesis_Console_Scheduler.docx/.pdf` (68 pages) | done, **owner to review** | (Task 6 commit) |
 
 The final review was a self-review by the implementer; no fresh reviewer was used.
@@ -46,6 +48,9 @@ The ledger with every ruling is in `.superpowers/sdd/PLAN/progress.md`. It is gi
 - **Owner-test cases (2026-12-22, seed 42, 7 days from 2026-12-20):** UT-022 quantity 6 gives Status PARTIAL; "UT-022 (HCT): On 2026-12-25, only 4 allowed worker(s) but 6 needed for S2 [HC-1]"; smallest change "add 2 more allowed worker(s) or ask for 4 person(s)"; the other 23 tasks are scheduled (Cost 91886.4 / 24.19 / 408, Fairness 102645.3 / 13.91 / 455, Preference 98822.3 / 23.45 / 214, Balanced 96119.9 / 18.73 / 302, all V = 0). num_days 0, a date 20/12/2026 and quantity "x" give exit 2 with the cell named. An empty task list prints "nothing to schedule" (exit 0).
 - **One full 14-day run** (`ku_scheduler.py`, Settings num_days 14, 2026-12-22): SOLVED, "Checked: every schedule passed", 66.6 s in total (slower than the 52.4 s median of timing.md; laptop speed varies).
 - **Tests after the fix:** fast 26 passed; full 30 passed in 336.98 s.
+- **Tests after Task 7 (assign step + memory):** full 35 passed in 553.48 s (30 fast, 5 against the old version, incl. the 2-week case).
+- **Stored 7-day run after Task 7** (`docs/sample_run.txt`, on a copy of the data): same schedules as before; 56.9 s in total; assigned SCH-0001 Balanced, 143 shifts of 61 workers.
+- **Two runs in a row** (`docs/two_runs.txt`): week 2 (from 2026-12-27) read 143 assigned shifts, all 9 roles started from 4 remembered schedules, SOLVED and checked; Cost 95634.5 / 24.53 / 469, Fairness 104385.1 / 12.90 / 540, Preference 104758.8 / 24.99 / 222, Balanced 100879.4 / 18.60 / 364; SCH-0002 143 shifts of 72 workers, 56 also in week 1.
 - **Staff load:** each allowed worker gets 0.3 to 1.9 shifts in 7 days (SEC is the highest at 1.9). Staff is not the bottleneck.
 
 ## Thesis files (in the old repository, read-only here)
@@ -58,13 +63,10 @@ For Task 6, ask the owner where the new chapters should go. Proposal: `docs/thes
 - Build: `python docs/thesis/build_thesis.py docs/thesis/dist/KU_Thesis_Console_Scheduler.docx` (system Python 3.12 has pypandoc and python-docx; they are document tools, not program dependencies), then the old `update_fields.ps1` (Word fills the contents and exports the PDF). The wrapper imports the old build_v11/build_v7 read-only and writes no __pycache__ there.
 - Check: `python docs/thesis/check_thesis.py` (every number must be in a source file or a derived number it recomputes; citations; cross-references; dashes and stock words). Last result: 0 errors, 0 warnings.
 - Figures: `python docs/thesis/make_figures.py` (workflow and algorithm diagrams, no data).
-- Decisions the owner should confirm:
-  1. RQs are now four: all tasks at once, same method as before, run time, tasks that cannot be staffed. The chat (old RQ5), the web app, assign/delete and rescheduling (old RQ4) are gone from the text.
-  2. Section 4.6 keeps the earlier evaluation of the method (exact fronts, B1/B2, local search, 26-round fairness), clearly marked as measured with the earlier implementation on the 149-worker data set. It says openly that the one-gene local search gave no measured gain, and that the day move and schedule memory are not in the program.
-  3. Title unchanged. Acknowledgment has one new sentence about the supervisor's request for one program.
+- Owner decisions (2026-12-22): methodology stays as before (assign + updated sheets + memory restored, Task 7); Section 4.6 kept and checked against the old result files; title and acknowledgment exactly as in the old thesis, with no "supervisor asked" sentences anywhere.
 
 ## Next steps
-0. (2026-12-22) Owner test done, fix committed; Task 6 done. Next: the owner reads docs/thesis/dist/KU_Thesis_Console_Scheduler.pdf and answers the three decisions above.
-1. (old) The owner tests the code. The steps are in `README.md` and in the last reply of the previous session: run, change `num_days`, delete task rows, set UT-022 quantity to 6 to see an unstaffed task, set `num_days` to 0 to see an input error, run pytest. Then run `git checkout -- data` to restore the CSV files.
-2. Fix anything the owner reports. Write the failing test first, then fix, and commit.
-3. Ask the owner to start Task 6 (thesis Chapters 3 and 4).
+- Remote: https://github.com/Firooz32/KU-Console-Scheduler (branch console-scheduler); the owner allowed pushing there.
+- The owner reads docs/thesis/dist/KU_Thesis_Console_Scheduler.pdf.
+- Running `python ku_scheduler.py` on the shipped folder now CHANGES data/ku_campus (assign step). To reset: `git checkout -- data/ku_campus` and delete Schedule_Assignments.csv and Schedule_Memory.csv. Tests and docs runs use copies.
+- Not ported: delete/roll back an assigned schedule; the day move and extreme seeds (request options, off by default).

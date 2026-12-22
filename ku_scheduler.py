@@ -3,13 +3,16 @@ KU Console Scheduler: constraint-based multi-objective scheduling of non-teachin
 
 Inputs are spreadsheets (CSV files in data/ku_campus), nothing is typed and nothing is chosen:
   * University_Tasks.csv  the tasks to schedule (any number of rows; every row is scheduled)
-  * Settings.csv          start_date, num_days (any whole number >= 1) and seed
+  * Settings.csv          start_date, num_days (any whole number >= 1), seed and assign_schedule
   * Staff.csv and the files around it (availability, skills, preferences, leave, places)
 Every task is scheduled at once for num_days days with the method of the previous (web) version of this thesis, ported
 unchanged: an eligible pool filtered by role, state, skill, place and gender, leave, availability and the weekly cap, and
 a memetic NSGA-II (constrained domination, crowding distance, per-day crossover, replace/swap/move mutation, repair, local
 search) that returns four representatives (min cost, min unfairness, min dislike, knee). A task that cannot be staffed is
 reported with the binding rule and the smallest change; the other tasks are still scheduled.
+The schedule named in assign_schedule (Cost, Fairness, Preference, Balanced or none) is then assigned as in the previous
+version: its shifts go to Schedule_Assignments.csv, Staff.csv gets the new hours history and week state, and start_date
+moves on, so the next run plans the next days from the updated sheets.
 
 The data in data/ku_campus is SYNTHETIC (made for this study); it holds no real staff records.
 
@@ -18,7 +21,7 @@ Sections
   5 eligible pool           6 problem encoding           7 objectives (f1, f2, f3) and violations
   8 NSGA-II operators and repair                         9 local search and the memetic loop
   10 representatives and the independent checker         11 per-role solve and the infeasibility report
-  12 console output and main()
+  12 assign: the chosen schedule updates the spreadsheets                 13 console output and main()
 
 Usage
   python ku_scheduler.py                 (edit the CSV files to change the tasks, the staff or the number of days)
@@ -27,12 +30,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import json
 import math
+import os
 import sys
 import time
 import zlib
 from collections import Counter, defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable
@@ -176,6 +182,8 @@ class Data:
     staff_zones: dict[str, frozenset[str]]
     roles: dict[str, RoleInfo]
     tasks: list[UTask]                  # task_id order (the order of the previous version)
+    committed: list[dict[str, str]] = field(default_factory=list)   # rows of Schedule_Assignments.csv (assigned before)
+    memory_rows: list[dict[str, str]] = field(default_factory=list) # rows of Schedule_Memory.csv (schedule memory)
 
     @property
     def min_rest(self) -> float:
@@ -236,8 +244,10 @@ def load_data(folder: Path = DATA_DIR) -> Data:
         except ValueError as e:
             raise ValueError(f"University_Tasks.csv {r['task_id']}: hours_per_unit, quantity and times_per_week must be numbers ({e})") from None
     tasks.sort(key=lambda t: t.task_id)
+    committed = _rows(folder, ASSIGNED_FILE) if (folder / ASSIGNED_FILE).exists() else []
+    memory_rows = _rows(folder, MEMORY_FILE) if (folder / MEMORY_FILE).exists() else []
     return Data(config, shifts, staff, initial, avail, leaves, skills, prefs, zones, subskills,
-                {k: frozenset(v) for k, v in sz.items()}, roles, tasks)
+                {k: frozenset(v) for k, v in sz.items()}, roles, tasks, committed, memory_rows)
 
 
 @dataclass(frozen=True)
@@ -246,6 +256,7 @@ class Settings:
     start: date
     num_days: int
     seed: int
+    assign: str = "none"                # which of the four schedules is assigned after the run (Cost ... Balanced), or none
 
 
 def load_settings(folder: Path = DATA_DIR) -> Settings:
@@ -261,7 +272,11 @@ def load_settings(folder: Path = DATA_DIR) -> Settings:
         if raw is None or not raw.lstrip("-").isdigit() or (key == "num_days" and int(raw) < 1):
             raise ValueError(f"Settings.csv {key} must be a whole number" + (" of at least 1" if key == "num_days" else "") + f", got {raw!r}")
         out[key] = int(raw)
-    return Settings(start, out["num_days"], out["seed"])
+    raw = cells.get("assign_schedule") or "none"
+    assign = {x.lower(): x for x in (*LABELS, "none")}.get(raw.lower())
+    if assign is None:
+        raise ValueError(f"Settings.csv assign_schedule must be Cost, Fairness, Preference, Balanced or none, got {raw!r}")
+    return Settings(start, out["num_days"], out["seed"], assign)
 
 
 # ══ 4. SNAPSHOT, REQUEST LINES AND THEIR EXPANSION ═════════════════════════════════════════════════════════════════════
@@ -297,6 +312,7 @@ class Snap:
     workers: dict[str, Worker]          # CSV order
     skills_by: dict[str, list[SkillRec]]
     leaves_by: dict[str, list[Leave]]
+    memory: dict[str, list] = field(default_factory=dict)   # signature -> remembered schedules, newest first
 
 
 def fairness_from_rows(rows: list[tuple[str, str, float]]) -> dict[str, float]:
@@ -313,21 +329,28 @@ def fairness_from_rows(rows: list[tuple[str, str, float]]) -> dict[str, float]:
 
 
 def make_snap(data: Data) -> Snap:
-    """Workers as Staff.csv gives them. No schedule is stored between runs, so nothing is committed yet (no carry-in)."""
+    """Workers as Staff.csv gives them, with the shifts of the schedules assigned before (Schedule_Assignments.csv) as
+    carry-in: they fill the weekly cap, block their day and count for rest (port of services/snapshot._committed)."""
+    by_week: dict[str, dict[date, float]] = defaultdict(lambda: defaultdict(float))
+    on: dict[str, dict[date, Shift]] = defaultdict(dict)
+    for a in data.committed:
+        d = date.fromisoformat(a["date"])
+        by_week[a["staff_id"]][week_sunday(d)] += float(a["hours"])
+        on[a["staff_id"]][d] = data.shifts[a["shift_id"]]
     deficit = fairness_from_rows([(sid, rec.role_id, data.initial[sid]["cum_hours_8w"]) for sid, rec in data.staff.items()])
     workers = {}
     for sid, rec in data.staff.items():
         r = data.initial[sid]
         workers[sid] = Worker(sid, rec.role_id, rec.full_name, rec.gender, rec.hourly_rate, rec.max_weekly_hours, rec.overtime_cap_weekly,
                               rec.night_shift_ok, rec.weekend_ok, r["status"], r["cum_hours_8w"], r["cum_unpopular_8w"], deficit[sid],
-                              {}, {})
+                              dict(by_week.get(sid, {})), dict(on.get(sid, {})))
     skills_by: dict[str, list[SkillRec]] = defaultdict(list)
     for sk in data.skills:
         skills_by[sk.staff_id].append(sk)
     leaves_by: dict[str, list[Leave]] = defaultdict(list)
     for lv in data.leaves:
         leaves_by[lv.staff_id].append(lv)
-    return Snap(data, workers, skills_by, leaves_by)
+    return Snap(data, workers, skills_by, leaves_by, load_memory(data.memory_rows))
 
 
 @dataclass(frozen=True)
@@ -1197,8 +1220,8 @@ def survive(combined: list[Individual], size: int) -> list[Individual]:
 def evolve(prob: Problem, ev: Evaluator, rng: np.random.Generator, p: dict) -> tuple[list[Individual], int]:
     """Start population (greedy_fraction fairness-greedy, the rest random), then ``generations`` of: tournament, per-day crossover,
     mutation, repair, local search on a ``ls_rate`` share of children, survival of the best ``pop_size``."""
-    pop = []
-    for _ in range(p["pop_size"]):
+    pop = [make_individual(np.asarray(c, dtype=int).copy(), ev) for c in p.get("seed_chromosomes", ())][: p["pop_size"]]
+    for _ in range(p["pop_size"] - len(pop)):
         greedy = rng.random() < p["greedy_fraction"]
         pop.append(make_individual(construct(prob, rng, prob.deficit, 20.0) if greedy else construct(prob, rng, None), ev))
     for f in fast_non_dominated_sort(pop):
@@ -1331,6 +1354,7 @@ def run_problem(prob: Problem, snap: Snap, p: dict, seed: int) -> ParetoResult:
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
     ev = Evaluator(prob)
+    p, n_memory = with_memory(prob, snap, p, seed)
     pop, gens = evolve(prob, ev, rng, p)
     front = unique_front([pop[i] for i in fast_non_dominated_sort(pop)[0]])
     front = [i for i in front if i.violations == 0]
@@ -1338,7 +1362,8 @@ def run_problem(prob: Problem, snap: Snap, p: dict, seed: int) -> ParetoResult:
     for ind in select_representatives(front):
         errs = check_schedule(decode(prob, ind), prob.spec, snap)
         (broken.extend(errs) if errs else reps.append(ind))
-    meta = {"generations": gens, "evaluations": ev.n_evals, "pool_size": prob.P, "elapsed_s": time.perf_counter() - t0}
+    meta = {"generations": gens, "evaluations": ev.n_evals, "pool_size": prob.P, "memory_seeds": n_memory,
+            "elapsed_s": time.perf_counter() - t0}
     if not reps:
         return ParetoResult([], [], False, "No violation-free schedule found" + (f": {broken[0]}" if broken else ""), prob, meta)
     return ParetoResult(front, reps, True, "", prob, meta)
@@ -1612,7 +1637,212 @@ def run_request(req: Request, snap: Snap, params: dict | None = None) -> MultiRe
     return MultiResult(req, roles, combine(roles), status, time.perf_counter() - t0)
 
 
-# ══ 12. CONSOLE OUTPUT AND main() ════════════════════════════════════════════════════════════════════════════════════
+# ══ 12. ASSIGN: THE CHOSEN SCHEDULE UPDATES THE SPREADSHEETS (port of services/assignment.assign and staff_state) ═══════
+# Settings.csv assign_schedule names one of the four schedules. Its shifts are added to Schedule_Assignments.csv, and
+# Staff.csv gets the new history and week state, so the next run starts from the updated sheets. start_date moves to the
+# day after the period, so the next run plans the next days.
+
+ASSIGNED_FILE = "Schedule_Assignments.csv"
+ASSIGNED_COLS = ["schedule_id", "variant", "date", "week_start", "staff_id", "role_id", "task_id", "shift_id", "hours",
+                 "is_unpopular", "base_cost_bdt"]
+
+
+# Schedule memory (port of optimizer/memory.py and services/memory.py; switched on in the previous version's service): the four
+# representatives of every role of an assigned run are kept as the staff ids of every slot. A later run with the same request
+# structure maps them onto its own pool, repairs them and puts at most 8 of them into the start population. The number of
+# evaluations stays the same and no rule is relaxed: a remembered schedule is only a candidate.
+
+MEMORY_FILE = "Schedule_Memory.csv"
+MEMORY_COLS = ["schedule_id", "role_id", "signature", "label", "schedule"]
+MAX_PER_SIGNATURE, LOAD_LIMIT = 8, 800
+
+
+def signature(prob: Problem) -> str:
+    """Role, weekday of the first day and (day offset, shift, persons) of every slot: equal for requests that differ only in
+    the calendar week."""
+    first = prob.dates[0]
+    parts = [prob.spec.role_id, str(day_index(first))]
+    parts += [f"{(sl.assign_date - first).days}:{sl.shift.shift_id}:{sl.count}" for sl in prob.slots]
+    return hashlib.sha1("|".join(parts).encode()).hexdigest()[:16]
+
+
+def _slot_lo(prob: Problem) -> np.ndarray:
+    return np.concatenate(([0], np.cumsum(prob.slot_count))).astype(int)
+
+
+def encode(prob: Problem, chrom: np.ndarray) -> list[list[str]]:
+    lo = _slot_lo(prob)
+    return [[prob.pool_ids[int(g)] for g in chrom[lo[s]:lo[s + 1]]] for s in range(len(prob.slots))]
+
+
+def remap(prob: Problem, stored: list[list[str]], rng: np.random.Generator) -> np.ndarray | None:
+    """Chromosome of ``prob`` from stored slot lists (None if the shape differs). A stored worker who is not allowed in the slot
+    any more is replaced by a random allowed worker not yet used that day; repair then fixes the weekly cap and rest."""
+    lo, S = _slot_lo(prob), len(prob.slots)
+    if len(stored) != S or any(len(ids) != int(prob.slot_count[k]) for k, ids in enumerate(stored)):
+        return None
+    dpos = {d: i for i, d in enumerate(prob.dates)}
+    index = {sid: i for i, sid in enumerate(prob.pool_ids)}
+    chrom = np.zeros(prob.C, dtype=int)
+    used: dict[int, set[int]] = {}
+    pending: list[tuple[int, int]] = []
+    for k, ids in enumerate(stored):
+        day = dpos[prob.slots[k].assign_date]
+        for j, sid in enumerate(ids):
+            cell, w = int(lo[k]) + j, index.get(sid)
+            if w is not None and prob.allowed[k, w] and w not in used.setdefault(day, set()):
+                chrom[cell] = w
+                used[day].add(w)
+            else:
+                pending.append((cell, k))
+    for cell, k in pending:
+        day = dpos[prob.slots[k].assign_date]
+        options = [w for w in np.flatnonzero(prob.allowed[k]) if w not in used.setdefault(day, set())] or list(np.flatnonzero(prob.allowed[k]))
+        if not options:
+            return None
+        w = int(options[int(rng.integers(len(options)))])
+        chrom[cell] = w
+        used[day].add(w)
+    return canon(repair(canon(chrom, prob), prob, rng), prob)
+
+
+def with_memory(prob: Problem, snap: Snap, p: dict, seed: int) -> tuple[dict, int]:
+    """``p`` plus the remembered schedules of this request structure as start individuals; (p, 0) when there are none."""
+    stored = snap.memory.get(signature(prob))
+    if not stored:
+        return p, 0
+    rng = np.random.default_rng(seed + 7919)
+    out, seen = [], set()
+    for st in stored:
+        chrom = remap(prob, st, rng)
+        if chrom is not None and chrom.tobytes() not in seen:
+            seen.add(chrom.tobytes())
+            out.append(chrom)
+        if len(out) >= MAX_PER_SIGNATURE:
+            break
+    return ({**p, "seed_chromosomes": out}, len(out)) if out else (p, 0)
+
+
+def load_memory(rows: list[dict[str, str]]) -> dict[str, list]:
+    """signature -> remembered schedules, newest first, at most MAX_PER_SIGNATURE each (from the newest LOAD_LIMIT rows)."""
+    out: dict[str, list] = defaultdict(list)
+    for r in reversed(rows[-LOAD_LIMIT:]):
+        if len(out[r["signature"]]) < MAX_PER_SIGNATURE:
+            out[r["signature"]].append(json.loads(r["schedule"]))
+    return dict(out)
+
+
+def memory_rows_of(res: MultiResult, sch: str) -> list[dict[str, str]]:
+    """The four representatives of every solved role, in the order the previous version saved them."""
+    rows = []
+    for rid, r in res.roles.items():
+        if r.pareto is not None:
+            sig = signature(r.pareto.problem)
+            rows += [{"schedule_id": sch, "role_id": rid, "signature": sig, "label": ind.label or "",
+                      "schedule": json.dumps(encode(r.pareto.problem, ind.chromosome))} for ind in r.pareto.representatives]
+    return rows
+
+
+def _num(x: float) -> str:
+    return f"{round(float(x), 1):g}"
+
+
+def roll_over(data: Data, as_of: date) -> None:
+    """State of every worker at the planning date (staff_state._target_state): week hours = committed hours in the
+    Sunday-Saturday week of ``as_of``; status On Leave if an Approved leave covers it, else Assigned if a committed shift lies
+    on or after it, else Available. Done only when schedules were assigned before, so a fresh Staff.csv is read as it is."""
+    if not data.committed:
+        return
+    week, hours, later = week_sunday(as_of), defaultdict(float), set()
+    for a in data.committed:
+        d = date.fromisoformat(a["date"])
+        if week <= d < week + timedelta(days=7):
+            hours[a["staff_id"]] += float(a["hours"])
+        if d >= as_of:
+            later.add(a["staff_id"])
+    leave = {lv.staff_id for lv in data.leaves if lv.status == "Approved" and lv.start_date <= as_of <= lv.end_date}
+    for sid, rec in data.staff.items():
+        st, h = data.initial[sid], round(hours.get(sid, 0.0), 1)
+        st["status"] = "On Leave" if sid in leave else "Assigned" if sid in later else "Available"
+        st["assigned_hours_week"], st["available_hours_week"] = h, round(max(0.0, rec.max_weekly_hours - h), 1)
+
+
+def _write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, cols, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    os.replace(tmp, path)          # whole file or nothing
+
+
+def assign_schedule(folder: Path, data: Data, settings: Settings, res: MultiResult) -> tuple[str, int, int]:
+    """Assign the schedule named in Settings.csv: append its shifts, update Staff.csv, move start_date. Returns (schedule id,
+    shifts, workers). Raises PermissionError before any write if a file is open in Excel."""
+    v = next(x for x in res.variants if x.label == settings.assign)
+    sch = f"SCH-{1 + max([int(r['schedule_id'][4:]) for r in data.committed] or [0]):04d}"
+    wk_mult = float(data.config.get("weekend_multiplier", 1.1))
+    new = []
+    for a in v.assignments:
+        sh, weekend = data.shifts[a.shift_id], day_index(a.date) in data.weekend_days
+        new.append({"schedule_id": sch, "variant": v.label, "date": a.date.isoformat(), "week_start": week_sunday(a.date).isoformat(),
+                    "staff_id": a.staff_id, "role_id": a.role_id, "task_id": task_of(res, a), "shift_id": a.shift_id,
+                    "hours": _num(a.hours), "is_unpopular": str(int(sh.is_unpopular or weekend)),
+                    "base_cost_bdt": f"{a.hours * data.staff[a.staff_id].hourly_rate * sh.cost_multiplier * (wk_mult if weekend else 1.0):.2f}"})
+    for sid in {r["staff_id"] for r in new}:                         # history (staff_state.history_values)
+        mine, st = [r for r in new if r["staff_id"] == sid], data.initial[sid]
+        st["cum_hours_8w"] = round(st["cum_hours_8w"] + sum(float(r["hours"]) for r in mine), 1)
+        st["cum_shifts_8w"] += len(mine)
+        st["cum_unpopular_8w"] += sum(r["is_unpopular"] == "1" for r in mine)
+        st["last_worked_date"] = max(filter(None, [st["last_worked_date"], *(r["date"] for r in mine)]))
+    data.committed = data.committed + new
+    roll_over(data, settings.start)                                  # week hours and status at the schedule's start
+    with open(folder / "Staff.csv", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        cols, staff_rows = list(reader.fieldnames or []), [r for r in reader if any((x or "").strip() for x in r.values())]
+    by_role: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    for sid, st in data.initial.items():
+        by_role[data.staff[sid].role_id].append((sid, st["cum_hours_8w"]))
+    fair = {}                                                        # staff_state.fairness_from_rows (average, deficit, rank)
+    for members in by_role.values():
+        avg = round(sum(c for _, c in members) / len(members), 1)
+        for rank, (dfc, sid) in enumerate(sorted(((round(avg - c, 1), s) for s, c in members), key=lambda t: (-t[0], t[1])), 1):
+            fair[sid] = (avg, dfc, rank)
+    for r in staff_rows:
+        st, (avg, dfc, rank) = data.initial[r["staff_id"]], fair[r["staff_id"]]
+        upd = {"current_status": st["status"], "assigned_hours_this_week": _num(st["assigned_hours_week"]),
+               "available_hours_this_week": _num(st["available_hours_week"]), "cum_hours_8w": _num(st["cum_hours_8w"]),
+               "cum_shifts_8w": str(st["cum_shifts_8w"]), "cum_unpopular_8w": str(st["cum_unpopular_8w"]),
+               "avg_weekly_hours_8w": f"{st['cum_hours_8w'] / 8:.1f}", "role_avg_cum_hours_8w": f"{avg:.1f}",
+               "workload_deficit_hours": f"{dfc:.1f}", "fairness_priority_rank": str(rank), "last_worked_date": st["last_worked_date"] or ""}
+        for k, val in upd.items():                                   # keep the cell as it was when the value is the same number
+            if k in r and not (k != "current_status" and k != "last_worked_date" and _same(r[k], val)):
+                r[k] = val
+    with open(folder / "Settings.csv", encoding="utf-8-sig", newline="") as f:
+        set_rows = [r for r in csv.DictReader(f) if any((x or "").strip() for x in r.values())]
+    for r in set_rows:
+        if r["setting"].strip() == "start_date":
+            r["value"] = (settings.start + timedelta(days=settings.num_days)).isoformat()
+    data.memory_rows = data.memory_rows + memory_rows_of(res, sch)
+    targets = [folder / ASSIGNED_FILE, folder / "Staff.csv", folder / "Settings.csv", folder / MEMORY_FILE]
+    for t in targets:                                                # a file open in Excel fails here, before anything is written
+        if t.exists():
+            open(t, "a").close()
+    _write_csv(targets[0], ASSIGNED_COLS, data.committed)
+    _write_csv(targets[1], cols, staff_rows)
+    _write_csv(targets[2], ["setting", "value"], set_rows)
+    _write_csv(targets[3], MEMORY_COLS, data.memory_rows)
+    return sch, len(new), len({r["staff_id"] for r in new})
+
+
+def _same(a: str, b: str) -> bool:
+    try:
+        return abs(float(a) - float(b)) < 1e-9
+    except ValueError:
+        return False
+
+
+# ══ 13. CONSOLE OUTPUT AND main() ════════════════════════════════════════════════════════════════════════════════════
 
 def heading(n: int, text: str) -> None:
     print(f"\n{n}. {text}\n" + "-" * (len(text) + 4))
@@ -1660,7 +1890,8 @@ def print_scores(res: MultiResult) -> None:
         if r.pareto:
             m = r.pareto.meta
             print(f"  {r.role_id}: {m['generations']} generations, {m['evaluations']} schedules scored, "
-                  f"front of {len(r.pareto.front)}, {m['elapsed_s']:.1f} s")
+                  f"front of {len(r.pareto.front)}, {m['elapsed_s']:.1f} s"
+                  + (f", started from {m['memory_seeds']} remembered schedule(s)" if m.get("memory_seeds") else ""))
     print(f"\n  {'Schedule':12}{'f1 cost (Tk)':>14}{'f2 fairness':>13}{'f3 dislike':>12}{'V':>4}")
     for v in res.variants:
         f1, f2, f3 = v.scores()
@@ -1709,7 +1940,8 @@ def main(argv: list[str] | None = None, params: dict | None = None) -> int:
     folder = Path(ap.parse_args(argv).data)
     try:
         data = load_data(folder)
-        req = build_request(data, load_settings(folder))
+        settings = load_settings(folder)
+        req = build_request(data, settings)
     except (ValueError, OSError, KeyError) as e:            # bad cell, missing file, missing column
         print(f"Input error: {e if not isinstance(e, KeyError) else f'missing column {e}'}")
         return 2
@@ -1718,6 +1950,11 @@ def main(argv: list[str] | None = None, params: dict | None = None) -> int:
     if not req.lines:
         print("  There are no tasks in University_Tasks.csv: nothing to schedule.")
         return 0
+    if data.committed:
+        n = len({r["schedule_id"] for r in data.committed})
+        print(f"  {n} schedule(s) already assigned ({len(data.committed)} shifts in {ASSIGNED_FILE}): their shifts count "
+              f"for the weekly cap, rest and one shift per day; Staff.csv holds the updated history.")
+    roll_over(data, settings.start)
     snap = make_snap(data)
     res = run_request(req, snap, params)
     print_pools(res, snap)
@@ -1731,6 +1968,17 @@ def main(argv: list[str] | None = None, params: dict | None = None) -> int:
         print("\n  Checked: every schedule passed the independent check of every hard rule.")
     print_unstaffed(res)
     print(f"\nStatus: {res.status}; {res.elapsed_s:.1f} s in total.")
+    if settings.assign != "none" and res.variants:
+        try:
+            sch, n_shifts, n_workers = assign_schedule(folder, data, settings, res)
+        except PermissionError as e:
+            print(f"\nNot assigned: cannot write {e.filename} (close it in Excel and run again). No file was changed.")
+            return 2
+        heading(6, f"Assigned schedule {sch} ({settings.assign})")
+        print(f"  {n_shifts} shifts of {n_workers} workers added to {ASSIGNED_FILE}.")
+        print("  Staff.csv updated: 8-week hours, shifts, unpopular shifts, last worked date, this week's hours and status.")
+        print(f"  {MEMORY_FILE}: the four schedules of every role are kept as starting points for the next run.")
+        print(f"  Settings.csv start_date is now {settings.start + timedelta(days=settings.num_days)}: the next run plans the next days.")
     return 0
 
 

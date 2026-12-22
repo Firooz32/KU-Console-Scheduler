@@ -5,6 +5,9 @@ This is the software part of the thesis "Constraint-Based Multi-Objective Schedu
 It is one Python file that runs in the console. It reads a set of tasks and a set of staff from spreadsheets and schedules
 every task at once. No input is typed and nothing is chosen while it runs.
 
+After the run it assigns the schedule named in `Settings.csv` and updates the spreadsheets, as the previous version did when
+a schedule was assigned. The next run starts from the updated sheets.
+
 The method is the same as in the previous version of the thesis:
 - a memetic NSGA-II, with constrained domination, repair and local search;
 - the same hard rules;
@@ -27,7 +30,7 @@ python -m pytest -q                               # with the comparison against 
 
 | File | What it holds |
 |---|---|
-| `data/ku_campus/Settings.csv` | `start_date`, `num_days` (any whole number of at least 1) and `seed` (the same seed and input give the same output) |
+| `data/ku_campus/Settings.csv` | `start_date`, `num_days` (any whole number of at least 1), `seed` (the same seed and input give the same output) and `assign_schedule` (`Cost`, `Fairness`, `Preference`, `Balanced` or `none`; shipped: `Balanced`) |
 | `data/ku_campus/University_Tasks.csv` | The tasks. Every row is scheduled. Delete or add rows to change the number of tasks. |
 | `data/ku_campus/Staff.csv` and the files next to it | The staff and their rules: availability, skills, preferences, leave and places |
 
@@ -43,8 +46,26 @@ How a task becomes a staffing need:
 3. The scores of the four schedules from the Pareto front: Cost, Fairness, Preference and Balanced (the knee).
 4. A timetable for each schedule, with tasks as rows and days as columns.
 5. Any task that cannot be staffed, with the rule it breaks and the smallest change.
+6. The assigned schedule (unless `assign_schedule` is `none`).
 
 Before a schedule is printed, a separate checker tests it against every hard rule.
+
+## What a run writes (assign step)
+
+With `assign_schedule` set to one of the four schedules, the run then writes:
+
+| File | Change |
+|---|---|
+| `Schedule_Assignments.csv` | the shifts of the assigned schedule are added (created by the first assignment) |
+| `Staff.csv` | 8-week hours, shifts and unpopular shifts, last worked date, this week's hours and status, and the derived fairness columns |
+| `Schedule_Memory.csv` | the four schedules of every role, used as starting points by the next run with the same request structure |
+| `Settings.csv` | `start_date` moves to the day after the period |
+
+The next run counts the assigned shifts for the weekly cap, the rest rule and one shift per day, and its fairness objective
+reads the new history. These are the rules of the previous version's assign step and schedule memory.
+
+If one of these files is open in Excel, nothing is written and the program says which file to close. To start again from
+the shipped state, run `git checkout -- data/ku_campus` and delete `Schedule_Assignments.csv` and `Schedule_Memory.csv`.
 
 ## Files
 
@@ -53,6 +74,6 @@ Before a schedule is printed, a separate checker tests it against every hard rul
 | `ku_scheduler.py` | the whole program, in numbered sections |
 | `data/ku_campus/*.csv` | the synthetic campus dataset |
 | `tests/test_ku_scheduler.py` | the worked example (Points document), the spreadsheet input, the output, and the 10-day weekly caps |
-| `tests/test_against_old.py` | the same four schedules as the previous version, for 1, 3 and 7 days |
+| `tests/test_against_old.py` | the same four schedules as the previous version, for 1, 3 and 7 days, and for a second week planned after the first was assigned |
 | `tests/measure_time.py` | the run-time measurement, written to `docs/timing.md` |
 | `docs/` | plan, walkthrough, timing and a saved console run |

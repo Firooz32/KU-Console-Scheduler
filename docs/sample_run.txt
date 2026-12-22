@@ -1,4 +1,4 @@
-﻿KU Console Scheduler. Data: C:\Users\hp\Desktop\5-2 Term\Thesis II\After predefence\Code\KU_Console_Scheduler\data\ku_campus (synthetic, made for this study).
+KU Console Scheduler. Data: C:\Users\hp\Desktop\5-2 Term\Thesis II\After predefence\Code\KU_Console_Scheduler\data\ku_campus (synthetic, made for this study).
 
 1. Tasks to schedule: 24 task(s), 7 day(s) from 2026-12-20 (Sunday), seed 42
 -----------------------------------------------------------------------------
@@ -41,15 +41,15 @@
 
 3. Four schedules from the Pareto front (all minimised; V = broken hard rules)
 -------------------------------------------------------------------------------
-  CLN: 200 generations, 21220 schedules scored, front of 50, 6.0 s
-  DRV: 200 generations, 21345 schedules scored, front of 50, 7.5 s
-  ELC: 200 generations, 15894 schedules scored, front of 50, 4.1 s
-  GRD: 200 generations, 13221 schedules scored, front of 50, 3.5 s
-  HCT: 200 generations, 23637 schedules scored, front of 50, 5.8 s
-  LAB: 200 generations, 13461 schedules scored, front of 4, 3.6 s
-  OFA: 200 generations, 19279 schedules scored, front of 50, 4.9 s
-  PLB: 200 generations, 22929 schedules scored, front of 50, 5.8 s
-  SEC: 200 generations, 22288 schedules scored, front of 50, 8.8 s
+  CLN: 200 generations, 21220 schedules scored, front of 50, 5.9 s
+  DRV: 200 generations, 21345 schedules scored, front of 50, 10.3 s
+  ELC: 200 generations, 15894 schedules scored, front of 50, 5.4 s
+  GRD: 200 generations, 13221 schedules scored, front of 50, 4.4 s
+  HCT: 200 generations, 23637 schedules scored, front of 50, 6.5 s
+  LAB: 200 generations, 13461 schedules scored, front of 4, 3.8 s
+  OFA: 200 generations, 19279 schedules scored, front of 50, 5.2 s
+  PLB: 200 generations, 22929 schedules scored, front of 50, 6.3 s
+  SEC: 200 generations, 22288 schedules scored, front of 50, 9.1 s
 
   Schedule      f1 cost (Tk)  f2 fairness  f3 dislike   V
   Cost               96093.4        25.48       431.0   0
@@ -171,4 +171,11 @@
 
   Checked: every schedule passed the independent check of every hard rule.
 
-Status: SOLVED; 50.0 s in total.
+Status: SOLVED; 56.9 s in total.
+
+6. Assigned schedule SCH-0001 (Balanced)
+-----------------------------------------
+  143 shifts of 61 workers added to Schedule_Assignments.csv.
+  Staff.csv updated: 8-week hours, shifts, unpopular shifts, last worked date, this week's hours and status.
+  Schedule_Memory.csv: the four schedules of every role are kept as starting points for the next run.
+  Settings.csv start_date is now 2026-12-27: the next run plans the next days.
