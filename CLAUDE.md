@@ -35,7 +35,7 @@ python docs/thesis/build_thesis.py docs/thesis/dist/KU_Thesis_Console_Scheduler.
 
 ## Rules for working here
 - **Data:**
-  - The data is synthetic. Say so, and never call it real.
+  - Describe the data as prepared from real information of Khulna University (posts, buildings, halls) with the staff details assumed (owner, 2026-12-23). Never call the staff data real.
   - Do not add staff to the shipped data. The owner asked, and it was decided against: staff is not the bottleneck (0.3 to 1.9 shifts per allowed worker in 7 days), and adding staff would break the Points numbers and the comparison with the old version. Use a test folder for bigger cases.
 - **Numbers and tests:**
   - Never claim a number you did not measure.

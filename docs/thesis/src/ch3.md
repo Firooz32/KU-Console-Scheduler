@@ -14,7 +14,7 @@ Last, the program assigns the schedule named in the settings sheet, as the earli
 
 ## 3.2 Dataset Description
 
-The setting is the non-teaching staff of Khulna University. The data set was made for this study. It is modelled on the university's posts, buildings and halls, but it holds no records of real staff, and the names are invented. It describes 125 workers in 9 roles, 5 shifts, 25 places (called zones) and 30 kinds of work (called sub-skills). A list of 24 standing tasks says what must be done. Table 3.1 lists the files.
+The setting is the non-teaching staff of Khulna University. The data set was prepared for this study from real information of Khulna University: its posts, buildings and halls. The staff details that were not available to us, such as the names, wages, hours and leave of each worker, were assumed. It describes 125 workers in 9 roles, 5 shifts, 25 places (called zones) and 30 kinds of work (called sub-skills). A list of 24 standing tasks says what must be done. Table 3.1 lists the files.
 
 **Table 3.1.** Input files of the program. All are CSV files that open in Excel.
 
@@ -64,7 +64,7 @@ Every line asks for its sub-skill at level 1 or higher, at its place. With the s
 
 Table 3.3 describes the workers by role. In the shipped data all 125 workers are Available, none has hours already assigned in the planning week, and no schedule has been assigned yet. Each has a record of hours, shifts and unpopular shifts over the last eight weeks, which the fairness objective reads. The 21 approved leaves fall between 18 and 30 October 2026, so they do not touch the December periods measured in Chapter 4. Pending leave never blocks a worker. The program prints it as a warning.
 
-**Table 3.3.** Workers by role (synthetic data).
+**Table 3.3.** Workers by role (staff details assumed).
 
 | Role | Name | Workers | Of them women | Hourly rate (Tk) | Night shift allowed | Weekend allowed | Hours, last 8 weeks (min to max) |
 |---|---|---|---|---|---|---|---|
@@ -353,7 +353,7 @@ Chapter 4 answers the four research questions with measurements of the program o
 * **RQ3.** Each period of RQ1 is run three times, and the median, minimum and maximum wall-clock time are reported. The machine is a Windows 10 laptop with an Intel64 Family 6 Model 61 processor and Python 3.12.10. Times depend on the machine.
 * **RQ4.** In a copy of the data, the guest house task UT-022 asks for 6 persons a day instead of 1, while the role HCT has 8 workers. The program must reject this task with its binding rule and smallest change and still schedule the other 23 tasks.
 
-Section 4.4 follows one small example by hand. Section 4.6 reports the earlier evaluation of the same method, which compared it with an exact solver and with methods adapted from earlier studies on a second synthetic data set. Table 3.7 lists the measures.
+Section 4.4 follows one small example by hand. Section 4.6 reports the earlier evaluation of the same method, which compared it with an exact solver and with methods adapted from earlier studies on a second data set prepared in the same way. Table 3.7 lists the measures.
 
 **Table 3.7.** Performance evaluation measures.
 

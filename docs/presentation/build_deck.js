@@ -301,7 +301,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       { x: 0.5, y: 2.45, w: 5.0, colW: [0.65, 1.45, 1.4, 0.7, 0.8], fontSize: 12, rowH: 0.36 });
     card(s, 5.8, 2.45, 3.7, 2.2);
     txt(s, "About the data", { x: 6.0, y: 2.65, w: 3.3, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
-    txt(s, "Made for this study, based on the posts, buildings and halls of Khulna University.",
+    txt(s, "Prepared from real information of Khulna University: its posts, buildings and halls. Staff details we did not have were assumed.",
       { x: 6.0, y: 3.25, w: 3.3, h: 1.3, fontSize: 13 });
     cite(s, "Week runs Sunday to Saturday; Friday and Saturday are the weekend. Rest 10 h, weekly cap 40 + 8 h overtime.");
   }

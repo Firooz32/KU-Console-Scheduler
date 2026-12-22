@@ -99,7 +99,7 @@ Table 2.1 gives the main contribution and limitation of each reviewed work.
 | Čyras et al. [14] | 2019 | Explanation | Argumentation | Explanations of feasibility, efficiency and fixed user decisions | Basic makespan problem; preprint |
 | Povéda et al. [15] | 2024 | Explaining infeasibility | Constraint programming | Minimal unsatisfiable and correction subsets | Ongoing project, user evaluation planned; preprint |
 | Meier et al. [16] | 2025 | Physicians, 3 departments | Mixed-integer model, web interface | Web application in daily use in one department | One department; looks back only for rest times |
-| This thesis | 2026 | University support staff, 9 roles, a list of 24 tasks | Constraint-aware memetic NSGA-II | No broken hard rule in a returned schedule; fairness over the cumulative workload; place and gender rules; explained infeasible tasks; one program that reads spreadsheets | Synthetic data; fixed shifts and exact demand; not yet used by office staff |
+| This thesis | 2026 | University support staff, 9 roles, a list of 24 tasks | Constraint-aware memetic NSGA-II | No broken hard rule in a returned schedule; fairness over the cumulative workload; place and gender rules; explained infeasible tasks; one program that reads spreadsheets | Staff details assumed; fixed shifts and exact demand; not yet used by office staff |
 
 ## 2.10 Research Gaps
 
@@ -117,7 +117,7 @@ Each gap is stated with its evidence and with what we do about it. Chapter 4 rep
 
 **Gap 6: few methods reach practice.** Only about 30 % of the systems described in research are implemented [4], and fewer than 20 % of multi-objective papers [1]. One reason is that a method needs input that an office does not have. Our program reads only spreadsheets that an office can keep in Excel, and it needs no server, database or typed input.
 
-The literature is ahead of our work in several respects. Most case studies use real or contest data [4], [5], [7] to [9], [12], while ours is synthetic. Other papers design flexible shifts and breaks [4], [5], [6], trade overstaffing against understaffing [5], learn from historical schedules [4], support interactive choice [1], include travel [3], repair schedules after an absence [7], [13], or compare with a commercial solver at full scale [4], [5]. Chapter 5 returns to these limits.
+The literature is ahead of our work in several respects. Most case studies use real or contest data [4], [5], [7] to [9], [12], while in ours the staff details are assumed. Other papers design flexible shifts and breaks [4], [5], [6], trade overstaffing against understaffing [5], learn from historical schedules [4], support interactive choice [1], include travel [3], repair schedules after an absence [7], [13], or compare with a commercial solver at full scale [4], [5]. Chapter 5 returns to these limits.
 
 ## 2.11 Research Questions
 

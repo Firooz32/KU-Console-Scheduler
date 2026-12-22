@@ -13,7 +13,7 @@ The method is the same as in the previous version of the thesis:
 - the same hard rules;
 - the same three objectives: cost, fairness and preference.
 
-**The data is synthetic.** `data/ku_campus` was made for this study. It holds no real staff records.
+**About the data.** `data/ku_campus` was prepared from real information of Khulna University (posts, buildings, halls). The staff details were assumed; it holds no real staff records.
 
 ## Run
 
@@ -72,7 +72,7 @@ the shipped state, run `git checkout -- data/ku_campus` and delete `Schedule_Ass
 | File | What it is |
 |---|---|
 | `ku_scheduler.py` | the whole program, in numbered sections |
-| `data/ku_campus/*.csv` | the synthetic campus dataset |
+| `data/ku_campus/*.csv` | the campus dataset (KU information, staff details assumed) |
 | `tests/test_ku_scheduler.py` | the worked example (Points document), the spreadsheet input, the output, and the 10-day weekly caps |
 | `tests/test_against_old.py` | the same four schedules as the previous version, for 1, 3 and 7 days, and for a second week planned after the first was assigned |
 | `tests/measure_time.py` | the run-time measurement, written to `docs/timing.md` |

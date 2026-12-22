@@ -1,6 +1,6 @@
 # Chapter 4: Results and Analysis
 
-This chapter reports what the program does with the shipped data. Sections 4.1 to 4.5 are measurements of the program itself, made with the commands of Appendix B. Section 4.6 reports the earlier evaluation of the same method, which was measured with the earlier implementation on a second synthetic data set. Section 4.7 compares capabilities with the reviewed works. Table 4.1 maps the research questions to the sections.
+This chapter reports what the program does with the shipped data. Sections 4.1 to 4.5 are measurements of the program itself, made with the commands of Appendix B. Section 4.6 reports the earlier evaluation of the same method, which was measured with the earlier implementation on a second data set prepared in the same way. Section 4.7 compares capabilities with the reviewed works. Table 4.1 maps the research questions to the sections.
 
 **Table 4.1.** Research questions and where they are answered.
 
@@ -99,7 +99,7 @@ A small example shows what the method does inside one role. Two tasks ask for th
 
 Of the 30 cleaners, 25 are removed by the rules of Section 3.3.2: skill, place and gender, leave, availability, time window and weekend. Five women are left (Table 4.6). Four places must be filled from these five, so every schedule leaves one of them out.
 
-**Table 4.6.** The five allowed cleaners of the worked example (synthetic data).
+**Table 4.6.** The five allowed cleaners of the worked example (staff details assumed).
 
 | Staff | Name | Hourly rate (Tk) | Hours, last 8 weeks | First and second preferred shift | Preference weight |
 |---|---|---|---|---|---|
@@ -150,7 +150,7 @@ The answer to RQ4 is yes for the case tested. The program named the binding rule
 
 ## 4.6 Earlier Evaluation of the Method
 
-The method of this program was evaluated earlier in this thesis work, before the move to one program. That evaluation used the earlier implementation and a second synthetic data set of 149 workers in 12 roles, with 30 seeds per comparison and decision rules fixed before each experiment. Its statistics used the Wilcoxon signed-rank test with the Holm correction [21], the Vargha-Delaney effect size [20] and the hypervolume [22]. Section 4.2 shows that the program gives the same schedules as the earlier implementation, so these findings describe the program's method. They were not run again with the program. This section gives the main results. Each number below was measured in that earlier work.
+The method of this program was evaluated earlier in this thesis work, before the move to one program. That evaluation used the earlier implementation and a second data set, prepared in the same way, of 149 workers in 12 roles, with 30 seeds per comparison and decision rules fixed before each experiment. Its statistics used the Wilcoxon signed-rank test with the Holm correction [21], the Vargha-Delaney effect size [20] and the hypervolume [22]. Section 4.2 shows that the program gives the same schedules as the earlier implementation, so these findings describe the program's method. They were not run again with the program. This section gives the main results. Each number below was measured in that earlier work.
 
 ### 4.6.1 Against an Exact Solver
 
@@ -210,7 +210,7 @@ None of the studies of Chapter 2 used our data or rules, so their numbers cannot
 | Meier et al. [16] | not described | not described | partly (previous period for rest times) | not described | yes (web application in daily use) |
 | This thesis | yes (four representatives from the front) | yes (separate check of every printed schedule) | yes (eight-week history in f2, updated by each assigned schedule) | yes, where a necessary condition fails; otherwise "not found" | yes (one program that reads spreadsheets; not yet used by office staff) |
 
-No reviewed work has all five capabilities, though each exists somewhere. Several of those works have what we lack: real data and use in practice [8], [12], [16]. Our method is also not better everywhere. For small requests an exact solver gives the proven front faster, a weighted-sum genetic algorithm did better on two hard scenarios, and the fewest-hours rule spreads hours more evenly.
+No reviewed work has all five capabilities, though each exists somewhere. Several of those works have what we lack: data taken directly from staff records and use in practice [8], [12], [16]. Our method is also not better everywhere. For small requests an exact solver gives the proven front faster, a weighted-sum genetic algorithm did better on two hard scenarios, and the fewest-hours rule spreads hours more evenly.
 
 ## 4.8 Summary
 

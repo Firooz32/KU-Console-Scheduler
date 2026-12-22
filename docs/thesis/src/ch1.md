@@ -50,7 +50,7 @@ The three objectives conflict. The cheapest schedule gives more hours to the che
 
 The groups of staff are small and differ by role, place and gender. A task can therefore be impossible to staff. In that case the program must say which rule blocks it and by how much, and it must not silently give less than the task needs.
 
-Finally, the data of the university was not available to us. The study uses a synthetic data set that we made for this thesis and modelled on the university's posts and places.
+Finally, the staff records of the university were not available to us. We prepared the data set from real information of Khulna University, such as its posts, buildings and halls, and assumed the staff details that we did not have.
 
 ## 1.5 Applications
 
@@ -70,7 +70,7 @@ We do not claim that the method is better than every other method. The reviewed 
 
 ## 1.7 Scope and Limitations
 
-Shifts are fixed and demand is exact. There is no travel model and no choice of shift times. The data is synthetic, and all rule values in it are assumptions. The program keeps its state in the spreadsheets, so a person who edits them by hand can make them disagree with each other. An assigned schedule cannot be deleted by the program. No office staff member has used the program yet. Chapter 5 returns to these limits.
+Shifts are fixed and demand is exact. There is no travel model and no choice of shift times. The staff details in the data are assumed, and all rule values in it are assumptions. The program keeps its state in the spreadsheets, so a person who edits them by hand can make them disagree with each other. An assigned schedule cannot be deleted by the program. No office staff member has used the program yet. Chapter 5 returns to these limits.
 
 ## 1.8 Organisation of the Thesis
 

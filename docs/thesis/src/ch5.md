@@ -37,7 +37,7 @@ Table 5.1 sets the main claims beside their evidence. "Strong" means a test that
 
 ## 5.4 Threats to Validity
 
-The data was made for this thesis and does not come from university records. It may be easier or harder than real data. In the shipped data the staff is large compared with the tasks, so the shipped runs say little about tight rosters.
+The data set was prepared from real information of Khulna University, but its staff details are assumed and do not come from staff records. Real staff data may be easier or harder. In the shipped data the staff is large compared with the tasks, so the shipped runs say little about tight rosters.
 
 The search, the evaluator and the checker were all written by us from the same rules. An error in a rule would affect all of them. The checker shares no code with the search, which lowers this risk but does not remove it. The rule values themselves are assumptions (Table 3.8).
 
@@ -45,7 +45,7 @@ The differential test compares the program with an earlier program written by th
 
 Run times come from one laptop and vary between runs. The printed 7-day run took 56.9 s against a median of 45.4 s, and one 14-day run took 66.6 s against a median of 52.4 s.
 
-The results of Section 4.6 were measured with the earlier implementation on another synthetic data set. They were not run again with the program. The literature review covers sixteen works found through two reviews and a web search, which is not a systematic search.
+The results of Section 4.6 were measured with the earlier implementation on another data set prepared in the same way. They were not run again with the program. The literature review covers sixteen works found through two reviews and a web search, which is not a systematic search.
 
 ## 5.5 Limitations
 
@@ -67,4 +67,4 @@ An exact solver could be added for small roles. The earlier evaluation showed th
 
 ## 5.7 Conclusion
 
-We built and evaluated a method that schedules the non-teaching staff of a university for a whole list of tasks. It is one Python program. It reads the tasks, the staff and the settings from spreadsheets, schedules every task at once for any number of days, and prints four schedules: the cheapest, the fairest, the best fit with preferences and a balanced one. It then assigns the schedule named in the settings and updates the sheets, so the next period is planned from the new state. The three-objective memetic NSGA-II keeps the hard rules in the encoding, and a separate checker tests every printed schedule. On the shipped synthetic data, every run from 1 to 14 days was solved with no broken rule, in a median of 40.5 to 52.4 seconds, and an impossible task was explained by its rule and the smallest change while the other tasks were still scheduled. The program gives exactly the same schedules as the earlier implementation, so the earlier finding still holds: the method stays close to the exact front and spreads the workload more evenly over time than history-blind scheduling. Whether these results hold on real rosters at Khulna University is a question for future work with real data.
+We built and evaluated a method that schedules the non-teaching staff of a university for a whole list of tasks. It is one Python program. It reads the tasks, the staff and the settings from spreadsheets, schedules every task at once for any number of days, and prints four schedules: the cheapest, the fairest, the best fit with preferences and a balanced one. It then assigns the schedule named in the settings and updates the sheets, so the next period is planned from the new state. The three-objective memetic NSGA-II keeps the hard rules in the encoding, and a separate checker tests every printed schedule. On the shipped data, every run from 1 to 14 days was solved with no broken rule, in a median of 40.5 to 52.4 seconds, and an impossible task was explained by its rule and the smallest change while the other tasks were still scheduled. The program gives exactly the same schedules as the earlier implementation, so the earlier finding still holds: the method stays close to the exact front and spreads the workload more evenly over time than history-blind scheduling. Whether these results hold on real rosters at Khulna University is a question for future work with real data.
