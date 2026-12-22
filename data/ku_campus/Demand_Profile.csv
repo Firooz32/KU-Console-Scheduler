@@ -1,0 +1,27 @@
+demand_id,role_id,shift_id,day_type,required_count,days_per_week,weekly_hours
+DM-001,CLN,S2,Workday (Sun-Thu),5,5,200
+DM-002,CLN,S2,Weekend (Fri-Sat),5,2,80
+DM-003,CLN,S3,Workday (Sun-Thu),1,5,40
+DM-004,CLN,S3,Weekend (Fri-Sat),1,2,16
+DM-005,DRV,S2,Workday (Sun-Thu),3,5,120
+DM-006,DRV,S2,Weekend (Fri-Sat),3,2,48
+DM-007,DRV,S4,Workday (Sun-Thu),1,5,40
+DM-008,DRV,S4,Weekend (Fri-Sat),1,2,16
+DM-009,ELC,S2,Workday (Sun-Thu),1,5,40
+DM-010,ELC,S2,Weekend (Fri-Sat),1,2,16
+DM-011,GRD,S2,Workday (Sun-Thu),1,5,40
+DM-012,GRD,S2,Weekend (Fri-Sat),1,2,16
+DM-013,HCT,S2,Workday (Sun-Thu),1,5,40
+DM-014,HCT,S2,Weekend (Fri-Sat),1,2,16
+DM-015,LAB,S2,Workday (Sun-Thu),1,5,40
+DM-016,OFA,S2,Workday (Sun-Thu),1,5,40
+DM-017,PLB,S2,Workday (Sun-Thu),1,5,40
+DM-018,PLB,S2,Weekend (Fri-Sat),1,2,16
+DM-019,PLB,S3,Workday (Sun-Thu),1,5,40
+DM-020,PLB,S3,Weekend (Fri-Sat),1,2,16
+DM-021,SEC,S1,Workday (Sun-Thu),1,5,40
+DM-022,SEC,S1,Weekend (Fri-Sat),1,2,16
+DM-023,SEC,S3,Workday (Sun-Thu),2,5,80
+DM-024,SEC,S3,Weekend (Fri-Sat),2,2,32
+DM-025,SEC,S4,Workday (Sun-Thu),2,5,80
+DM-026,SEC,S4,Weekend (Fri-Sat),2,2,32

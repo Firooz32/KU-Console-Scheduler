@@ -1,0 +1,12 @@
+unit_id,unit_name,category,basis
+U01,Engineering Division (Office of the Chief Engineer),Engineering,"Public: ku.ac.bd/office/chief-engineer (construction, maintenance, water supply, electrical power)"
+U02,Transport Section (Director of Transport),Transport,"Brief: owner-supplied name, not independently verified"
+U03,Security Section,Security,"Brief: owner-supplied name, not independently verified"
+U04,Medical Center,Medical,"Partly verified: Dhaka Tribune, 'KU renames halls and admin buildings' (sources disagree on the exact building name)"
+U05,Residential Halls - Male and Dining,Residential,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+U06,Residential Halls - Female,Residential,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+U07,Academic Buildings,Academic,"Brief: owner-supplied name, not independently verified"
+U08,Registrar's Office and Administrative Buildings,Administration,"Partly verified: Dhaka Tribune, 'KU renames halls and admin buildings' (sources disagree on the exact building name)"
+U09,Central Library,Academic,Verified: https://ku.ac.bd/facilities/central-library
+U10,Estate Section and Grounds,Estate,"Brief: owner-supplied name, not independently verified"
+U11,Laboratories,Academic,"Brief: owner-supplied name, not independently verified"

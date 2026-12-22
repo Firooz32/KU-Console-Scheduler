@@ -1,0 +1,26 @@
+zone_id,zone_name,category,gender_access,unit_id,verification
+Z-KJA,Khan Jahan Ali Hall,hall,M,U05,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+Z-KBA,Khan Bahadur Ahsanullah Hall,hall,M,U05,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+Z-BRA,Birshreshtha Mohammad Ruhul Amin Hall,hall,M,U05,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+Z-APR,Aparajita Hall,hall,F,U06,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+Z-B24,Bijoy '24 Hall,hall,F,U06,Verified: https://ku.ac.bd/ku/0/hall (hall list)
+Z-OADM,Dr. Golam Rahman Administrative Building (Old Admin),admin,Any,U08,"Partly verified: Dhaka Tribune, 'KU renames halls and admin buildings' (sources disagree on the exact building name)"
+Z-NADM,Administrative Building (New Admin),admin,Any,U08,"Partly verified: Dhaka Tribune, 'KU renames halls and admin buildings' (sources disagree on the exact building name)"
+Z-LIB,Central Library,library,Any,U09,Verified: https://ku.ac.bd/facilities/central-library
+Z-CRL,Khulna University Central Research Laboratory,lab,Any,U11,Verified: https://kucl.ku.ac.bd/ (official name: Acharya Prafulla Chandra Roy Central Laboratory; BSS news calls it Central Research Laboratory)
+Z-MED,Khulna University Medical Center,medical,Any,U04,"Partly verified: https://ku.ac.bd/history lists a medical center; Dhaka Tribune, 'KU renames halls and admin buildings' (sources disagree on the exact building name)"
+Z-GYM,Khulna University Gymnasium,gym,Any,U10,Partly verified: Times Higher Education profile lists a gymnasium (no official KU page found)
+Z-CAF,Cafeteria,cafeteria,Any,U05,Partly verified: https://ku.ac.bd/history lists a campus cafeteria (name and location not stated)
+Z-GST,Guest House,guest,Any,U05,Partly verified: third-party university profile lists a guest house (no official KU page found)
+Z-TQ,Teachers' Quarters,quarters,Any,U10,"Brief: owner-supplied name, not independently verified"
+Z-FLD,Central Field & Campus Gardens,field,Any,U10,"Brief: owner-supplied name, not independently verified"
+Z-AB1,Academic Building 1,academic,Any,U07,"Brief: owner-supplied name, not independently verified"
+Z-AB2,Academic Building 2,academic,Any,U07,"Brief: owner-supplied name, not independently verified"
+Z-AB3,Academic Building 3,academic,Any,U07,"Brief: owner-supplied name, not independently verified"
+Z-AB4,Academic Building 4,academic,Any,U07,"Brief: owner-supplied name, not independently verified"
+Z-REG,Office of the Registrar (Estate Section),registrar,Any,U10,"Brief: owner-supplied name, not independently verified"
+Z-ENG,"Office of the Chief Engineer (Engineering Division: Civil, Electrical, Plumbing/Pump)",engineering,Any,U01,Verified: https://ku.ac.bd/office/chief-engineer (named in data/seed/Units.csv basis)
+Z-TRN,Director of Transport Section (Transport Pool),transport,Any,U02,"Brief: owner-supplied name, not independently verified"
+Z-SEC,Security Section,security,Any,U03,"Brief: owner-supplied name, not independently verified"
+Z-PRV,Provost Offices & Academic Discipline Offices,provost,Any,U08,"Brief: owner-supplied name, not independently verified"
+Z-GATE,"Main Gate, Gollamari/Zero-Point side gates and boundary",gate,Any,U03,"Brief: owner-supplied name, not independently verified"

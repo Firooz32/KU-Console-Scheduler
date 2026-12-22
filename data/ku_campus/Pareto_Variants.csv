@@ -1,0 +1,5 @@
+variant_id,variant_name,w_f1_cost,w_f2_fairness,w_f3_pref_skill
+PV-1,Cost-Optimized,0.7,0.15,0.15
+PV-2,Fairness-Optimized,0.15,0.7,0.15
+PV-3,Preference-Optimized,0.15,0.15,0.7
+PV-4,Balanced,0.34,0.33,0.33

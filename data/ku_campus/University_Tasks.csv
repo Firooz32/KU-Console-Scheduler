@@ -1,0 +1,25 @@
+task_id,task_name,role_id,subskill_id,zone_id,hours_per_unit,quantity,frequency,times_per_week,window,priority
+UT-001,"Student room corridors, Khan Jahan Ali Hall",CLN,hall_student_rooms,Z-KJA,2,4,daily,,Morning,Medium
+UT-002,"Student rooms, Aparajita Hall",CLN,hall_student_rooms,Z-APR,2,4,daily,,Morning,Medium
+UT-003,"Washrooms, Aparajita Hall",CLN,hall_toilets_washrooms,Z-APR,2,4,daily,,Morning,High
+UT-004,"Washrooms, Khan Bahadur Ahsanullah Hall",CLN,hall_toilets_washrooms,Z-KBA,2,4,daily,,Morning,Medium
+UT-005,"Faculty rooms, Academic Building 2",CLN,teachers_offices,Z-AB2,2,4,per_week,3,Morning,Low
+UT-006,Administrative Building rooms,CLN,admin_building_rooms,Z-NADM,2,4,daily,,Morning,High
+UT-007,Medical Center sanitation,CLN,medical_lab_sanitation,Z-MED,2,4,daily,,Evening,High
+UT-008,Central Field grass cutting,GRD,field_grass_mowing,Z-FLD,4,3,per_week,2,Morning,Medium
+UT-009,"Flower garden pruning, Administrative Building",GRD,flower_garden_pruning,Z-NADM,3,2,per_week,2,Morning,Low
+UT-010,VC official car duty,DRV,vc_official_car,Z-TRN,8,1,daily,,Morning,High
+UT-011,"Staff minibus, morning route",DRV,staff_student_minibus,Z-TRN,8,1,daily,,Morning,Medium
+UT-012,"University bus, city route",DRV,large_university_bus,Z-TRN,8,1,daily,,Flexible,Medium
+UT-013,Medical Center ambulance,DRV,medical_ambulance,Z-MED,8,1,daily,,Night,High
+UT-014,Pump station operation,PLB,deep_tubewell_pump_ops,Z-ENG,8,1,daily,,Evening,High
+UT-015,"Plumbing repairs, Academic Building 1",PLB,hall_academic_plumbing,Z-AB1,4,2,per_week,2,Morning,Medium
+UT-016,"Distribution boards, halls and academic buildings",ELC,building_electrical_wiring,Z-AB3,4,2,per_week,3,Morning,Medium
+UT-017,Gate and perimeter patrol,SEC,main_gate_perimeter,Z-GATE,8,1,daily,,Night,High
+UT-018,"Inner gate, Bijoy '24 Hall",SEC,female_hall_gate_security,Z-B24,8,1,daily,,Evening,High
+UT-019,"Guard duty, Khan Jahan Ali Hall",SEC,male_hall_academic_security,Z-KJA,8,1,daily,,Night,Medium
+UT-020,"File dispatch, Registrar and Accounts",OFA,admin_file_dispatch,Z-REG,8,1,daily,,Morning,Medium
+UT-021,Computer lab set-up,LAB,computer_electronics_lab,Z-AB4,4,2,per_week,3,Morning,Low
+UT-022,Guest House upkeep,HCT,guest_house_hospitality,Z-GST,8,1,daily,,Morning,Medium
+UT-023,"Main gate guard, early shift",SEC,main_gate_perimeter,Z-GATE,8,1,daily,,Early,High
+UT-024,"Main gate guard, evening shift",SEC,main_gate_perimeter,Z-GATE,8,1,daily,,Evening,High

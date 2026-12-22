@@ -1,0 +1,28 @@
+parameter,value,unit,description,basis
+week_start_day,Sunday,-,First day of the scheduling week,Assumption (Bangladesh public offices: working week Sun-Thu)
+weekend_days,"Fri, Sat",-,Days treated as weekend (premium + unpopular flag),Assumption
+standard_shift_hours,8,hours,Length of a full shift,Assumption
+max_shifts_per_day,1,shifts,A worker can take at most one shift per calendar day,Hard constraint
+min_rest_hours,10,hours,Minimum rest between end of one shift and start of the next,Assumption - verify against university rules
+overtime_cost_multiplier,2.0,x,Pay multiplier on hours above max_weekly_hours,"Assumption (double-rate overtime, common in Bangladesh practice - verify)"
+night_shift_multiplier,1.25,x,Pay multiplier for Night shift (S4),Assumption
+weekend_multiplier,1.1,x,Pay multiplier for work on Fri/Sat,Assumption
+hard_weekly_cap_rule,max_weekly_hours + overtime_cap_weekly,hours,Hard limit per worker; hours above max_weekly_hours cost overtime,Hard constraint
+history_weeks,8,weeks,Weeks of history used for cumulative fairness (f2),Design choice
+planning_horizon,2026-10-11 to 2026-11-07,dates,Four planning weeks in Calendar sheet,Design choice
+snapshot_time,2026-10-09 18:00,timestamp,Moment the Staff state fields describe,Design choice
+ma_population_size,50,individuals,Suggested starting value for the memetic algorithm,Tuning suggestion
+ma_generations,200,generations,Suggested starting value,Tuning suggestion
+pareto_alternatives_shown,3-4,schedules,Number of Pareto schedules shown to the admin,From feature list
+campus_window_morning,S2,shift,Shift id of the Morning window (08:00-16:00),Assumption (owner brief)
+campus_window_early,S1,shift,Shift id of the Early window (06:00-14:00),Assumption (synthetic)
+campus_window_evening,S3,shift,Shift id of the Evening window (14:00-22:00),Assumption (owner brief)
+campus_window_night,S4,shift,Shift id of the Night window (22:00-06:00),Assumption (owner brief)
+campus_window_flexible,"S2,S3",shifts,Shift ids a Flexible task may use,Design choice
+campus_min_days_off_week,1,days,Mandatory days off per Sunday-Saturday week (rule HC-10),Assumption (owner brief: max 6 working days)
+campus_max_horizon_days,14,days,Longest planning horizon of a task request,Design choice
+campus_idle_weight,0.1,x,Weight of idle shift-equivalents in f2,Design choice
+campus_priority_weight,0.5,x,Weight of the priority-weighted mean completion day in f2,Design choice
+campus_priority_High,3,x,Priority weight High,Design choice
+campus_priority_Medium,2,x,Priority weight Medium,Design choice
+campus_priority_Low,1,x,Priority weight Low,Design choice
