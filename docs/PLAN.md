@@ -1,165 +1,174 @@
-# KU Console Scheduler Implementation Plan
+# KU Console Scheduler Implementation Plan (v2, spreadsheet input)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** One Python file, `ku_scheduler.py`, that runs the whole path of `KU_Chat_to_Schedule_Points.docx` in the console: read a request sentence, turn it into a task, build the allowed-worker pool, run the same memetic NSGA-II as the previous version, print four schedules with their scores, assign one, update the stored state, and use that state for the next request.
+**Goal:** One Python file, `ku_scheduler.py`. Run `python ku_scheduler.py` with no questions and no choices. It reads the task list, the staff list and the settings cell (start date and number of days) from spreadsheets, and schedules **every** task in the list for that many days at once. It uses the same memetic NSGA-II as the previous version. The console shows the four Pareto schedules with their scores and the tasks that cannot be staffed (with the reason).
 
-**Architecture:** The methodology is unchanged from the previous thesis version (supervisor's instruction, owner's clarification 2026-12-22). Only the delivery changes: no web UI, no FastAPI, no React, no chat conversation. The file is a faithful port of the previous modules (`campus_rules`, `campus_chat` sizing, `pool`, `problem`, `objectives`/`evaluator`, `nsga2`, `repair`, `local_search`/`day_search`, `memetic`, `pareto`, `constraints`, `staff_state`), cut down to the Points path and joined into one file with numbered sections. State lives in a SQLite file made with the standard-library `sqlite3`, so assigning is still one transaction with a version check and a change log.
+**Why v2:** In the supervisor meeting (2026-12-22) the supervisor said:
 
-**Tech Stack:** Python 3.11+, NumPy (the only third-party run-time library), `sqlite3`, `csv`, `argparse` from the standard library. pytest for tests. No new dependencies.
+- This is not a product. Drop the user interface, the typed input and any selecting.
+- The inputs are a set of tasks and a set of staff.
+- Every task in the spreadsheet is scheduled together.
+- The number of tasks is a variable: 1, 5 or 10 must all work with one code.
+- The number of days is a cell in the spreadsheet (5, 7, 10, ...). The supervisor edits it and the program follows.
+- What matters is the method on paper and its implementation.
 
-**Spec:** `KU_Staff_Scheduling_Thesis/docs/thesis/dist/KU_Chat_to_Schedule_Points.docx` (the flow and the worked numbers) and `KU_Staff_Scheduling_Thesis/AGENTS.md` (domain rules, objectives, engineering rules). The previous code in `KU_Staff_Scheduling_Thesis/backend/app/` is the reference implementation.
+So v1's sentence reader, day sizing, assign/delete and the stored state are removed.
+
+**Architecture:**
+
+- The method stays exactly as in the previous version; only the input side changes.
+- The task table becomes requirement lines through the old `optimizer/university.py` rules. That is the same path as the old "whole university" Generator request (`campus_chat.whole_university`), so the old code is the test oracle.
+- Each role is solved on its own: its own pool, and its own seed = crc32(`seed:role`).
+- Then the four variants (Cost, Fairness, Preference, Balanced) are combined across roles.
+
+**Tech Stack:** Python 3.11+, NumPy and the standard library (`csv`, `argparse`). pytest for the tests. No new dependency.
+
+**Spec:**
+
+- The supervisor's instructions above.
+- `KU_Chat_to_Schedule_Points.docx` for the method steps and worked numbers (pool, scores, representatives).
+- `KU_Staff_Scheduling_Thesis/AGENTS.md` for the domain rules and objectives.
+- The old `backend/app/` code is the reference implementation.
 
 ## Global Constraints
 
-- Method identical to the previous version: population 50, generations 200, crossover 0.9 with whole days, mutation 0.15 per day (replace, swap, move), repair to the least busy free allowed worker, local search on 20 of 100 children with 8 tries, Deb's constrained domination, crowding distance, 4 representatives (min f1, min f2, min f3, knee). Values are read from `Config.csv` where the old code read them from Config.
-- Domain rules exactly as `AGENTS.md`: week Sun to Sat, weekend Fri and Sat, one shift per day, rest of at least `min_rest_hours` = 10, weekly cap = `max_weekly_hours` + `overtime_cap_weekly` with carry-in, only Approved leave blocks, women's halls take only female staff.
-- Dataset: `data/ku_campus/*.csv`, copied once into the new folder and never edited. It is synthetic; the README says so.
-- Same seed and same input give identical output. Default seed 42, set with `--seed`.
-- The optimizer loop never touches SQLite. The file reads state once per request.
-- The console is input and output only. An unknown word or place prints an error with the nearest known words and exits with code 2. There are no follow-up questions.
-- No role names, shift ids or counts hard-coded; all come from the CSVs.
-- Never claim a number that was not measured. Old `backend/` code is not changed.
+- **Method identical to the previous version:**
+  - population 50 and 200 generations;
+  - crossover 0.9 over whole days;
+  - mutation 0.15 per day (replace, swap, move);
+  - repair to the least busy allowed worker;
+  - local search on 20% of children with 8 tries;
+  - Deb's constrained domination and crowding distance;
+  - 4 representatives (min f1, min f2, min f3, knee).
+
+  Values come from `Config.csv`.
+- **Domain rules exactly as in `AGENTS.md`:**
+  - one shift per day;
+  - rest of at least 10 h;
+  - weekly cap (normal hours plus overtime cap) for **each** Sunday-to-Saturday week the period touches;
+  - only Approved leave blocks a worker;
+  - women's halls take only female staff.
+- **The number of tasks and days are variables. Nothing is hard-coded:**
+  - roles, shifts, places and windows come from the CSVs;
+  - `num_days` is any whole number of at least 1 (v1's limit of 7 is removed);
+  - an empty task list prints "no tasks" and exits 0.
+- **Task to requirement (old `university.py`, unchanged):**
+  - shift = first shift of Config `campus_window_<window>`;
+  - persons = max(1, ceil(hours_per_unit × quantity / shift hours));
+  - daily tasks run on every day;
+  - a per_week task with t times runs m = min(N, ceil(t·N/7)) times, on day indices floor((j+0.5)·N/m).
+- **Infeasible tasks are reported, never shrunk:** the binding rule, the numbers and the smallest fix. The other tasks are still scheduled.
+- **Reproducible:** same input and seed (in the Settings sheet, default 42) give the same output.
+- **Data:** the data is synthetic, and the README says so. Old `KU_Staff_Scheduling_Thesis` code is never changed.
+
+## Input spreadsheets (the only things a user edits)
+
+| File | What it holds |
+|---|---|
+| `data/ku_campus/Settings.csv` (new) | One row per setting: `start_date` (2026-12-20), `num_days` (7), `seed` (42) |
+| `data/ku_campus/University_Tasks.csv` | The task list (24 rows now): role, sub-skill, place, hours, quantity, daily/per_week, time window |
+| `data/ku_campus/Staff.csv` + Availability, Skills, Preferences, Leave, Staff_Zones ... | The staff and their rules, unchanged from the previous version |
+
+CSV opens and saves in Excel, so no new library is needed. Deleting rows from `University_Tasks.csv` leaves fewer tasks to schedule, and the program runs for whatever rows remain.
 
 ## Review Focus
 
-1. Same request twice in a row: the second run must see the first assignment and report "not possible" with the reason and the smallest fix, as in Points section 11. Test in Task 6.
-2. A request whose date falls outside `Calendar.csv` (the Points date 2026-12-20 does): availability comes from the weekday, not from the calendar row. Test in Task 3.
-3. A request needing more days than 1: the sizing loop tries 1, 2, ... up to 7 days and stops at the first feasible one. Test in Task 3.
-4. Delete after assign restores every staff field and version exactly. Test in Task 6.
-5. Port drift: the new file must give the same representatives as the old code for the same snapshot and seed. Test in Task 7.
+1. A period longer than 7 days, or a 7-day period that starts mid-week, crosses a week boundary. The weekly cap must be checked per week, not over the whole period. Test in Task 3 (N = 10, start on a Wednesday).
+2. A per_week task when N is not 7. Example: 3 times a week over 10 days gives 5 evenly spread days. Test in Task 2.
+3. One task in the list, and zero tasks in the list. Test in Task 2.
+4. A task whose role has too few staff: that task is reported with its reason, and the other roles still get schedules. Test in Task 3.
+5. Port drift: the new file must give the same four representatives as the old `whole_university` for N = 1, 3, 7 with seed 42. Test in Task 4.
 
 ---
 
-## Folder layout
+### Task 1: Remove what the supervisor does not want (≈2 h)
 
-```
-KU_Console_Scheduler/            (new folder beside KU_Staff_Scheduling_Thesis, own git repo)
-  ku_scheduler.py                THE program (about 1,800 lines, 12 numbered sections)
-  data/ku_campus/*.csv           copied from the previous version, read-only
-  state/ku_state.db              created on first run or with --reset (git-ignored)
-  tests/test_ku_scheduler.py     pytest tests of the program
-  tests/test_against_old.py      differential test against the previous backend
-  docs/PLAN.md                   this plan
-  docs/WALKTHROUGH.md            what changed, commands, limits, acceptance table
-  docs/sample_run.txt            a real console run of the Points example
-  README.md                      how to run, synthetic-data note
-```
+**Delete from `ku_scheduler.py`:**
 
-Sections inside `ku_scheduler.py`, in order: 1 data loading, 2 state store, 3 request reader, 4 task sizing, 5 pool filter, 6 encoding and problem, 7 objectives and violations, 8 NSGA-II operators and repair, 9 local search and memetic loop, 10 representatives and independent checker, 11 assign, delete and infeasibility report, 12 console output and `main()`.
+- section 3 (the sentence reader);
+- the sizing code (`campus_shift` stays; `needs_of`, `eligible_per_day`, `spread`, `request_for`, `size_task`, `findings_of`, `request_fixed` go);
+- the SQLite `State`, `assign`, `delete`, `run_console` and the interactive `main` options.
 
-## Console interface
+`make_snap(data)` then builds the workers straight from `Staff.csv` (state, cum hours and versions from the CSV).
 
-```
-python ku_scheduler.py "clean the toilets of Aparajita Hall and Bijoy 24 Hall" --date 2026-12-20
-python ku_scheduler.py                      # asks: Request> and Date (YYYY-MM-DD)>
-python ku_scheduler.py ... --assign cost    # cost | fairness | preference | balanced; without it the program asks "Assign which schedule [1-4, n]?"
-python ku_scheduler.py --delete SCH-0001
-python ku_scheduler.py --status             # staff state and active schedules
-python ku_scheduler.py --reset              # rebuild state/ku_state.db from the CSVs
-```
+**Delete files:**
 
-The printed output follows the Points sections: 2 reading steps, 3 task and sizing, 4 lines, 5 places and allowed workers with reasons for removal, 7 scores, 8 run summary (generations, front size, time), 9 the four schedules with f1, f2, f3, V = 0, 10 state changes and log rows, 11 the infeasibility report.
+- `tests/data/reader_sentences.json`;
+- the reader, assign, delete, conflict and second-request tests in `tests/test_ku_scheduler.py`.
 
----
+**Keep** the Points tests on the pool (the 5 cleaners), the scores (2005.6 / 26.77 / 17) and the representatives. They prove the method is still the same after the cut.
 
-### Task 1: Folder, data copy, data loading and state store (sections 1 and 2)
+- [ ] Run `pytest -q`. Expected: the Points method tests pass, with nothing about reader, state or assign left.
+- [ ] Commit `Task 1: remove reader, sizing and stored state (supervisor: no user input)`.
 
-**Files:**
-- Create: `ku_scheduler.py` (sections 1 and 2), `README.md`, `.gitignore` (`state/`, `__pycache__/`, `.pytest_cache/`)
-- Copy: `KU_Staff_Scheduling_Thesis/data/ku_campus/*.csv` to `data/ku_campus/`
-- Test: `tests/test_ku_scheduler.py`
+### Task 2: Spreadsheet input to a request (≈2 h)
 
-**Interfaces:**
-- Produces: `load_data(folder: Path) -> Data` (frozen dataclass holding staff, availability, leave, skills, preferences, shifts, config, zones, staff_zones, subskills, task_defaults, vocabulary, workload); `State` class with `State.open(path: Path, data: Data, reset: bool = False)`, `staff_rows() -> dict[str, StaffState]`, `committed() -> list[Committed]`. Tables: `staff_state(staff_id, status, assigned_hours_week, available_hours_week, cum_hours_8w, cum_shifts_8w, cum_unpopular_8w, version)`, `schedule(id, created_at, request, variant, status)`, `assignment(schedule_id, staff_id, date, shift_id, zone_id, subskill_id, hours)`, `change_log(id, schedule_id, staff_id, field, old_value, new_value, at)`.
+**Produces:**
 
-- [ ] Step 1: `git init`, copy the CSVs, write `.gitignore` and a short README with the synthetic-data note.
-- [ ] Step 2: Write tests `test_load_counts` (125 staff, 30 cleaners, 5 shifts, S4 `end_h == 30`) and `test_state_seeded_from_csv` (KU-CLN-009 has cum_hours_8w 328, cum_shifts_8w 41, status Available, version from CSV or 1).
-- [ ] Step 3: Run `pytest -q tests/test_ku_scheduler.py`; expect failures.
-- [ ] Step 4: Implement sections 1 and 2. Port the CSV parsing from `backend/app/db/seed.py` and the snapshot fields from `backend/app/services/snapshot.py`.
-- [ ] Step 5: Run the tests; expect PASS. Commit "Task 1: data loading and state store".
+- `load_settings(folder) -> Settings(start: date, num_days: int, seed: int)`, with errors that name the bad cell;
+- `task_lines(data, dates) -> list[Line]` (port of `university_lines`; loads `University_Tasks.csv` into `Data.tasks`);
+- `build_request(data, settings) -> Request` with all tasks.
 
-### Task 2: Request reader (section 3)
+**Tests first:**
 
-**Files:** Modify `ku_scheduler.py`; Test `tests/test_ku_scheduler.py`
+- persons for UT-001 (2 × 4 h on S2 of 8 h) = 1;
+- UT-008 (4 × 3 = 12 h) = 2;
+- UT-005, 3 times a week, over N = 7 gives day indices [1, 3, 5];
+- over N = 10 it gives 5 days;
+- a one-row task file gives 1 line;
+- an empty task file gives 0 lines;
+- `num_days` = 0 or "abc" gives an error naming `num_days`;
+- an unknown window or place gives an error naming the task id.
 
-**Interfaces:**
-- Produces: `read_request(text: str, data: Data) -> Reading` with `Reading.jobs: list[Job]` (`Job(subskill_id, role_id, zones: list[str], hours: float | None)`), `Reading.steps: list[str]` (the printed steps 1 to 5), `Reading.error: str | None`.
+- [ ] Run the tests, watch them fail, implement, then watch them pass. Commit `Task 2: tasks and settings from the spreadsheets`.
 
-The method is the rule-based reader of `campus_rules.py`: lower case, number words to digits, spelling fix by `difflib` against the vocabulary, cut at "and" and commas, a part with no work word joins the previous job as a place, work by vocabulary score, places by vocabulary. Follow-up and whole-university readings are left out (no conversation).
+### Task 3: One run for all tasks, console output (≈2 h)
 
-- [ ] Step 1: Tests: `test_points_sentence` (the Points sentence gives one job, `hall_toilets_washrooms`, role CLN, zones `["Z-APR", "Z-B24"]`); `test_misspelt` (`"clean the toilts of aparajita hal"` gives the same job); `test_unknown_place` (`"clean the toilets of Mars Hall"` gives `error` naming the unknown words). Add 10 sentences from `backend/experiments/e2_sets/r2_test.json` of kinds plain, multi, misspelt and place_kind, with their labels as expected values.
-- [ ] Step 2: Run; expect failures. Step 3: port the reader. Step 4: run; expect PASS.
-- [ ] Step 5: Commit "Task 2: rule-based request reader".
+**`main(argv)`:** `python ku_scheduler.py [--data DIR]` → `run_request` → print:
 
-### Task 3: Task sizing and pool filter (sections 4 and 5)
+1. the settings and number of tasks, and the requirement lines;
+2. per role, the pool size and the excluded staff counts by reason;
+3. the score table of the four variants (f1 cost Tk, f2 fairness, f3 preference, V = 0);
+4. per variant, a timetable: task rows × day columns, staff ids in the cells;
+5. the tasks that cannot be staffed, with the rule, the numbers and the smallest fix.
 
-**Interfaces:**
-- Produces: `size_task(reading: Reading, start: date, data: Data, state: StateView) -> list[Line]` with `Line(role_id, subskill_id, zone_id, shift_id, persons, start, days)`; `build_pool(lines: list[Line], data: Data, state: StateView) -> Pool` with `Pool.eligible: dict[(line_idx, date), list[str]]` and `Pool.removed: dict[str, str]` (staff id to the reason, in the order skill/zone, gender, leave/availability, hours/committed shift).
+Every printed variant is first passed through `check_schedule`. A broken rule is printed as an error, and the program exits 1.
 
-Hours per place from `Task_Defaults.csv` (16), shift from the work's window in Config (morning = S2), persons = hours / shift hours. Days tried 1 to 7, first one that the memetic run solves (ported from `campus_chat.size_job`).
+**Tests:**
 
-- [ ] Step 1: Tests: `test_points_task` (2 lines, S2, 2 persons each, 1 day); `test_points_pool` (on 2026-12-20 with fresh state the pool is exactly 009, 010, 012, 014, 029 out of 30 cleaners); `test_date_outside_calendar` (2026-12-20 works by weekday); `test_more_days` (a request with more persons than one day can hold returns days > 1).
-- [ ] Step 2: Run; fail. Step 3: port `services/pool.py`, `services/eligibility.py`, `campus_chat.size_job`. Step 4: run; pass. Step 5: commit.
+- `main([])` on the shipped data exits 0, prints 4 variants and finds zero violations;
+- N = 10 starting on a Wednesday: every worker's hours in each week are within the cap;
+- a Settings file whose role has too few staff: that task is reported, and the other roles still get schedules.
 
-### Task 4: Encoding, objectives and violations (sections 6 and 7)
+- [ ] Run the tests, watch them fail, implement, then watch them pass. Commit `Task 3: schedule every task at once and print the four schedules`.
 
-**Interfaces:**
-- Produces: `make_problem(lines: list[Line], pool: Pool, data: Data, state: StateView) -> Problem` (chromosome = one gene per place, value = index into the allowed list); `evaluate(chrom: np.ndarray, prob: Problem) -> tuple[np.ndarray, float]` returning `(f1, f2, f3)` and V.
+### Task 4: Same results as the old version, plus timing (≈2 h)
 
-Formulas exactly as `objectives.py` / `evaluator.py`: f1 = hours x rate x shift multiplier x weekend multiplier + overtime uplift; f2 = std of projected cumulative hours over the pool + the unpopular-shift term; f3 = preference weight x rank (0, 1, 2, 3) + skill surplus; V = count of broken hard rules.
+- Rewrite `tests/test_against_old.py`. It reuses its old-backend set-up, then runs the old `whole_university(start, N, snap, 42)` and the new `run_request` for N = 1, 3, 7. The assignments of each of the four variants and the infeasible tasks must be identical.
+- `tests/measure_time.py` runs the whole list for N = 1, 3, 7, 10, three runs each, and gives the median seconds. The results go to `docs/timing.md`, with measured numbers only.
 
-- [ ] Step 1: Tests with the Points numbers: `[009, 010 | 012, 029]` gives f1 2005.6, f2 26.77 (2 decimals), f3 17, V 0; `[009, 009 | 012, 029]` gives V 1; `[009, 014 | 012, 029]` gives (2088.8, 25.30, 19); `[009, 010 | 012, 014]` gives (2054.4, 29.93, 15).
-- [ ] Step 2: Run; fail. Step 3: port. Step 4: run; pass. Step 5: commit.
+- [ ] Run the tests. Expected: all identical; any difference is reported and not hidden. Commit `Task 4: identical to the previous version; timing measured`.
 
-### Task 5: NSGA-II, repair, local search, representatives, checker (sections 8 to 10)
+### Task 5: README, walkthrough and final review (≈1.5 h)
 
-**Interfaces:**
-- Produces: `run_memetic(prob: Problem, seed: int, params: Params) -> list[Individual]` (final front 1); `representatives(front) -> dict[str, Individual]` with keys `cost, fairness, preference, balanced`; `check_schedule(assignments, data, state) -> list[str]` (the independent checker, ported from `constraints.validate_schedule`, which works on dates and shifts, not on the chromosome).
+- `README.md`: how to run, which cells to edit, and that the data is synthetic.
+- `docs/WALKTHROUGH.md`: what changed from the old system and why, the commands run, the test results and the known limits.
+- `docs/sample_run.txt`: the console output of the shipped data.
+- One fresh review of the whole branch, then fixes.
 
-Port `nsga2.py`, `repair.py`, `local_search.py`, `day_search.py`, `memetic.evolve`, `pareto.select_representatives`, keeping the order of random calls so the differential test in Task 7 can match.
+- [ ] Run `pytest -q` and keep the coverage at 80% or more. Commit `Task 5: docs and final checks`.
 
-- [ ] Step 1: Tests: `test_points_representatives` (Cost = without Salma 2005.6; Fairness = without Sultana 25.30; Preference = without Tahmina f3 15; Balanced = the Cost team); `test_same_seed_same_output` (two runs, identical fronts); `test_all_reps_pass_checker` (checker returns no errors).
-- [ ] Step 2: Run; fail. Step 3: port. Step 4: run; pass. Step 5: commit.
+### Task 6 (optional, ≈3 h): Thesis text
 
-### Task 6: Assign, delete, infeasibility, console output (sections 11 and 12)
+Rewrite Chapter 3 (system: spreadsheet input to one program, no UI) and Chapter 4 (results from Tasks 3 and 4) of the thesis using the humanizer skill. This happens only if you want it in this 15 h.
 
-**Interfaces:**
-- Produces: `assign(state, schedule, expected_versions: dict[str, int]) -> str` (schedule id; raises `VersionConflict` and writes nothing if any version changed); `delete(state, schedule_id) -> None` (restores from `change_log`); `infeasibility(lines, pool) -> Report` (binding rule, numbers, smallest fix); `main(argv: list[str] | None = None) -> int`.
+**Budget:** Tasks 1–5 take ≈9.5 h. Adding Task 6 makes ≈12.5 h, which leaves ≈2.5 h spare.
 
-- [ ] Step 1: Tests: `test_assign_points_cost` (Rehana: Available to Assigned, hours week 0 to 8, free 40 to 32, cum hours 328 to 336, shifts 41 to 42, version +1; 4 log rows per worker field changed); `test_delete_restores` (all staff rows equal the rows before assign); `test_version_conflict` (bump one version between generate and assign; assign raises and nothing is written); `test_second_request_infeasible` (same request again: Aparajita Hall has 1 allowed cleaner, needs 2; report suggests "add 1 worker or ask for 1 person"); `test_main_end_to_end` (run `main([...,"--assign","cost"])` with `capsys`; output contains the 4 schedules and "V = 0").
-- [ ] Step 2: Run; fail. Step 3: implement. Step 4: run; pass.
-- [ ] Step 5: Save a real run of the Points example to `docs/sample_run.txt`. Commit.
+## Out of scope (written in the thesis as earlier work)
 
-### Task 7: Differential test against the previous version, results, docs
-
-**Files:** Create `tests/test_against_old.py`, `docs/WALKTHROUGH.md`; Modify `README.md`.
-
-- [ ] Step 1: `test_against_old.py` imports the old backend (skipped if `../KU_Staff_Scheduling_Thesis/backend` is absent), loads the same CSVs into a temporary SQLite with the old seed loader, and for the Points request plus 10 requests from `r2_test.json` compares: reader output, pool, feasibility verdict, and the four representative score vectors for seed 42. Pre-registered rule: identical is PASS; any difference is reported in the walkthrough with its cause, never hidden.
-- [ ] Step 2: Measure run time of the Points example and the 10 requests (5 runs each, median) on this machine; write the numbers into the walkthrough.
-- [ ] Step 3: `pytest -q --cov=ku_scheduler` (goal 80% or more), write `WALKTHROUGH.md` (what changed, commands, limits, acceptance item by item with evidence).
-- [ ] Step 4: Commit.
-
-### Task 8: Thesis report update (only after the owner approves the scope)
-
-Chapter 3 (system design) describes the console program in place of the web app and chat; the algorithm sections stay. Chapter 4 adds the differential result and the measured run times; the UI and chat-reader results are kept only if the supervisor wants them. Every new paragraph goes through the humanizer skill. Builds use the existing v11 scripts.
-
----
-
-## Left out on purpose (the supervisor asked for input/output only)
-
-Web UI, FastAPI, login and users, notifications, the chat conversation and its follow-up questions, whole-university planning, disruption rescheduling, solution memory. Their code stays in the previous repository and the thesis can mention them as earlier work.
-
-## Time budget (15 hours)
-
-| Task | Hours |
-|---|---|
-| 1 data and state | 1.5 |
-| 2 reader | 2.0 |
-| 3 sizing and pool | 1.5 |
-| 4 objectives | 1.5 |
-| 5 memetic and checker | 2.5 |
-| 6 assign, delete, console | 1.5 |
-| 7 differential test, timing, docs | 1.5 |
-| 8 thesis text | 2.0 |
-| buffer | 1.0 |
+- web UI and login;
+- chat and the sentence reader;
+- assigning or deleting a chosen schedule, and the stored state;
+- notifications;
+- rescheduling after a disruption.
