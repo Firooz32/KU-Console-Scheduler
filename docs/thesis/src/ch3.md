@@ -317,13 +317,15 @@ The settings sheet names the schedule to assign in the cell assign_schedule. The
 3. Every worker's week state is set for the start date of the schedule. The hours this week are the assigned hours in that Sunday to Saturday week. The hours still available are the weekly limit minus those hours. The status is On Leave if an approved leave covers the date, Assigned if the worker has an assigned shift on or after it, and Available otherwise.
 4. The derived columns of the staff sheet are computed again: the average weekly hours (the eight-week hours divided by 8), the role average, the workload deficit and the fairness rank.
 5. The four representatives of every role are added to Schedule_Memory.csv.
-6. The start date in the settings sheet moves to the day after the period.
+6. The start date in the settings sheet moves to the day after the period. An empty start date stays empty.
 
 The next run reads these files. Its eligible pool and its weekly cap count the assigned shifts, as Table 3.5 shows for H2 to H4. Its fairness objective uses the new history. Its initial population uses the schedule memory. Before reading the staff sheet, it sets the week state of every worker for its own start date by rule 3, as the earlier version did at the start of each day. A file that is open in Excel cannot be written. The program checks this before it writes anything, says which file is open, and changes no file. With assign_schedule set to none, the program writes nothing.
 
 ### 3.7.3 Input and Its Checks
 
 All input comes from the CSV files of one folder. An office can edit them in Excel and save them as CSV. The program accepts files saved with Excel's "CSV UTF-8" option, which start with a byte-order mark, and it skips rows in which every cell is empty. A wrong cell stops the run with a message that names the file, the task or the setting and the wrong value. Examples are a number of days below 1, a date that is not of the form 2026-12-20, a word where a number is expected, or an unknown role, place, sub-skill, time window or frequency. A missing file stops the run with its name.
+
+The start date may be left empty. The run then starts today. If assigned shifts already reach today or later, it starts on the day after the last of them, so no day is planned twice. The shipped sheet keeps the date 2026-12-20, so that the runs of Chapter 4 can be repeated.
 
 ### 3.7.4 Output
 
@@ -340,7 +342,7 @@ Before part 6 a line gives the status (SOLVED, PARTIAL or INFEASIBLE) and the to
 
 ### 3.7.5 Tests
 
-The program has 30 fast tests and 5 slow ones. The fast tests check the loading of the data, the worked example of Section 4.4, the conversion of tasks into lines, periods longer than a week, the output, the report of a task that cannot be staffed, the input errors, files saved by Excel, that the checker finds a broken rule, and the assign step: the updated staff sheet, the moved start date, the carry-in and memory of the next run, and that assign_schedule none writes nothing. The slow tests run the whole task list through this program and through the earlier web version and compare the results, once also for a second week after an assigned schedule (Section 4.2).
+The program has 32 fast tests and 5 slow ones. The fast tests check the loading of the data, the worked example of Section 4.4, the conversion of tasks into lines, periods longer than a week, the output, the report of a task that cannot be staffed, the input errors, files saved by Excel, that the checker finds a broken rule, and the assign step: the updated staff sheet, the moved start date, an empty start date, the carry-in and memory of the next run, and that assign_schedule none writes nothing. The slow tests run the whole task list through this program and through the earlier web version and compare the results, once also for a second week after an assigned schedule (Section 4.2).
 
 ## 3.8 Evaluation Design
 
