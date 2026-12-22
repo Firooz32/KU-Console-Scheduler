@@ -75,6 +75,89 @@ def _reader_items():
             and not x["turns"][0]["expect"].get("whole_university") and "whole" not in x["turns"][0]["text"]]
 
 
+FIVE = ["KU-CLN-009", "KU-CLN-010", "KU-CLN-012", "KU-CLN-014", "KU-CLN-029"]   # Rehana, Sultana, Sufia, Salma, Tahmina
+
+
+def points_request(data, state, days=1):
+    snap = ks.make_snap(data, state)
+    need = ks.needs_of(ks.read_request(POINTS, data, DAY).tasks, data)
+    req, finding = ks.request_for(need, DAY, days, snap, 42)
+    return snap, need, req, finding
+
+
+def points_problem(data, state):
+    snap, _, req, _ = points_request(data, state)
+    specs, _ = ks.expand(req, data)
+    return snap, ks.make_problem(ks.build_pool(specs["CLN"], snap), snap)
+
+
+def chrom_of(prob, ids):
+    import numpy as np
+    return ks.canon(np.array([prob.pool_ids.index("KU-CLN-" + i) for i in ids]), prob)
+
+
+# ── Task 3: task sizing and pool ───────────────────────────────────────────────────────
+
+def test_points_task(data, state):
+    _, need, req, finding = points_request(data, state)
+    assert finding is None
+    assert need == {("CLN", "hall_toilets_washrooms", "Z-APR"): 2, ("CLN", "hall_toilets_washrooms", "Z-B24"): 2}   # 16 h / 8 h
+    assert [(ln.role, ln.persons, ln.shifts, ln.zone, ln.days) for ln in req.lines] == [
+        ("CLN", 2, ("S2",), "Z-APR", (DAY,)), ("CLN", 2, ("S2",), "Z-B24", (DAY,))]
+
+
+def test_points_pool(data, state):
+    """30 cleaners; only the five of the Points document are left. The date is not in Calendar.csv: availability is by weekday."""
+    assert DAY.isoformat() not in (DATA / "Calendar.csv").read_text()
+    snap, prob = points_problem(data, state)
+    assert prob.pool_ids == FIVE
+    removed = {e.staff_id: e.code for e in prob.pd.excluded if e.code != "ROLE"}
+    assert len(removed) == 25 and set(removed.values()) <= {"SKILL", "ZONE", "GENDER", "LEAVE", "AVAIL", "TIME_WINDOW", "WEEKEND"}
+
+
+def test_more_days_when_one_day_cannot_hold_the_work(data, state):
+    r = ks.read_request("clean the toilets of Aparajita Hall, 48 hours", data, DAY)          # 6 cleaners a day, 4 are free
+    sz = ks.size_task(r, DAY, ks.make_snap(data, state), 42, 7, {"pop_size": 12, "generations": 10})
+    assert sz.days is not None and sz.days > 1 and sz.tried[0]["check"] == "blocked"
+
+
+# ── Task 4: objectives and violations ──────────────────────────────────────────────────
+
+@pytest.mark.parametrize("team, f1, f2, f3, v", [
+    (["009", "010", "012", "029"], 2005.6, 26.77, 17, 0),      # without Salma
+    (["009", "014", "012", "029"], 2088.8, 25.30, 19, 0),      # without Sultana
+    (["009", "010", "012", "014"], 2054.4, 29.93, 15, 0),      # without Tahmina
+    (["009", "009", "012", "029"], None, None, None, 1),       # Rehana twice on one day
+])
+def test_points_scores(data, state, team, f1, f2, f3, v):
+    _, prob = points_problem(data, state)
+    (g1, g2, g3), _, viol = ks.Evaluator(prob)(chrom_of(prob, team))
+    assert viol == v
+    if f1 is not None:
+        assert (round(g1, 1), round(g2, 2), round(g3, 1)) == (f1, f2, f3)
+
+
+# ── Task 5: memetic run, representatives, checker ──────────────────────────────────────
+
+def test_points_representatives(data, state):
+    snap, prob = points_problem(data, state)
+    res = ks.run_problem(prob, snap, ks.resolve_params(data.config), ks.role_seed(42, "CLN"))
+    assert res.feasible
+    teams = {i.label: sorted(set(prob.pool_ids[int(g)] for g in i.chromosome)) for i in res.representatives}
+    without = {k: sorted(set(FIVE) - set(v)) for k, v in teams.items()}
+    assert without["Cost"] == ["KU-CLN-014"] and without["Fairness"] == ["KU-CLN-010"] and without["Preference"] == ["KU-CLN-029"]
+    assert without["Balanced"] == ["KU-CLN-014"]                                  # the Cost team again, on other halls
+    assert all(ks.check_schedule(ks.decode(prob, i), prob.spec, snap) == [] for i in res.representatives)
+    again = ks.run_problem(prob, snap, ks.resolve_params(data.config), ks.role_seed(42, "CLN"))
+    assert [i.chromosome.tolist() for i in again.representatives] == [i.chromosome.tolist() for i in res.representatives]
+
+
+def test_checker_finds_a_broken_rule(data, state):
+    snap, prob = points_problem(data, state)
+    bad = ks.Individual(chrom_of(prob, ["009", "009", "012", "029"]))
+    assert any(e.startswith("HC-7") for e in ks.check_schedule(ks.decode(prob, bad), prob.spec, snap))
+
+
 @pytest.mark.parametrize("turn", _reader_items())
 def test_reader_sentences(data, turn):
     """Labelled sentences of the previous version's reader test set (today = 2026-10-11)."""
