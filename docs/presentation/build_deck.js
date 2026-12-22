@@ -256,6 +256,44 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     cite(s, "Full table with sixteen works: Table 2.1 of the thesis. References on the last slides.");
   }
   {
+    const s = content("Closest Works: Detailed Comparison", "Literature Review");
+    const O = (t) => ({ text: t, options: { bold: true, fill: { color: "FCE9D6" } } });
+    const A = (t) => ({ text: t, options: { bold: true, color: HEX.dk2 } });
+    table(s, [["", "Xue et al. [4]", "İşeri et al. [5]", "Patel et al. [6]", O("This thesis")],
+      [A("Domain"), "Retail, flexible shifts", "Restaurant, 121 staff, 11 skills", "Hospital units", O("University staff, 9 roles")],
+      [A("Method"), "Integer programme + memetic algorithm", "Two-stage integer programme", "NSGA-II", O("Memetic NSGA-II")],
+      [A("Objectives"), "One weighted penalty", "Over- vs understaffing front, then weighted sum", "Cost, service failure, dissatisfaction", O("Cost, fairness, preference fit")],
+      [A("Hard rules"), "Hours, days, rest are penalties", "Kept by the integer programme", "Rest, availability are penalties", O("All kept; separate check")],
+      [A("Fairness"), "Within one period", "4-week look-back of preference ranks", "Not defined", O("8 weeks of hours, own objective")],
+      [A("What the user gets"), "One weighted solution", "One schedule from stage 2", "One balanced point", O("Four representatives")],
+      [A("Impossible task"), "Absorbed by penalties", "Understaffing allowed", "Absorbed by penalties", O("Rule and smallest change named")]],
+      { x: 0.5, y: 1.0, w: 9.0, colW: [1.45, 1.85, 1.9, 1.85, 1.95], fontSize: 11, rowH: 0.47 });
+    cite(s, "From Chapter 2 and Table 4.11 of the thesis. Only what the papers report.");
+  }
+  {
+    const s = content("What We Built On", "Literature Review");
+    const w = [["Patel et al. [6]", "NSGA-II over three objectives, and a balanced pick from the front.",
+        "Hard rules are kept, not penalised. Four picks instead of one.", "A penalty NSGA-II like theirs broke a rule in 12.7 to 89.5 % of its front; ours in 0 %."],
+      ["Xue et al. [4]", "Memetic idea: genetic search plus repair. Only available, skilled workers in the encoding.",
+        "Hours, rest and days are hard rules too. Three objectives, no weights.", "Their plain genetic algorithm struggled to find legal schedules."],
+      ["İşeri et al. [5]", "Preference ranks, skill levels, and a look back at past weeks.",
+        "We look back 8 weeks at hours, as an objective of its own (f2).", "Over 26 weeks, 30.4 to 86.7 % lower spread of hours than a look-back like theirs and two other rules."]];
+    for (let i = 0; i < 3; i++) {
+      const x = 0.5 + i * 3.05;
+      card(s, x, 1.0, 2.85, 3.45);
+      txt(s, w[i][0], { x: x + 0.15, y: 1.08, w: 2.55, h: 0.34, fontSize: 15, bold: true, color: C.text2 });
+      const rows = [["Built on", C.accent1], ["Changed", C.accent2], ["Result", C.accent3]];
+      rows.forEach((r, j) => {
+        const y = 1.48 + j * 0.98;
+        txt(s, r[0], { x: x + 0.15, y, w: 2.55, h: 0.22, fontSize: 11, bold: true, color: r[1] });
+        txt(s, w[i][j + 1], { x: x + 0.15, y: y + 0.23, w: 2.6, h: 0.74, fontSize: 11 });
+      });
+    }
+    card(s, 0.5, 4.55, 9.0, 0.48, "FCE9D6");
+    txt(s, "Our method = the NSGA-II front [6], [17] + memetic repair and an allowed-worker encoding [4] + history-based fairness [5], ranked by constrained domination [18].",
+      { x: 0.65, y: 4.55, w: 8.7, h: 0.48, fontSize: 11, bold: true, color: C.text2, valign: "middle" });
+  }
+  {
     const s = content("Research Gaps", "Literature Review");
     const gp = [["University support staff not studied", "Schedule a whole task list, one sub-problem per role"],
       ["Fairness over many weeks rarely optimised", "Fairness objective reads eight weeks of hours"],
@@ -306,7 +344,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     cite(s, "Week runs Sunday to Saturday; Friday and Saturday are the weekend. Rest 10 h, weekly cap 40 + 8 h overtime.");
   }
   {
-    const s = content("Input: Spreadsheets Only", "Methodology");
+    const s = content("Input: Spreadsheets", "Methodology");
     card(s, 0.5, 1.05, 4.2, 2.6, "1F2A2E");
     txt(s, "Settings.csv", { x: 0.7, y: 1.15, w: 3.8, h: 0.35, fontSize: 14, bold: true, color: C.accent6 });
     txt(s, "setting,value\nstart_date,2026-12-20\nnum_days,7\nseed,42\nassign_schedule,Balanced",
@@ -319,8 +357,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["Availability.csv", "875", "Free days and hours"], ["Leave_Unavailability.csv", "27", "Leave"],
       ["Skills.csv", "247", "Sub-skills and levels"], ["Preferences.csv", "125", "Preferred shifts"],
       ["Staff_Zones.csv", "981", "Allowed places"]],
-      { x: 5.0, y: 1.05, w: 4.5, colW: [2.2, 0.55, 1.75], fontSize: 11, rowH: 0.34 });
-    txt(s, "All files are CSV and open in Excel. No typed input, no UI.", { x: 5.0, y: 4.3, w: 4.5, h: 0.5, fontSize: 13, italic: true, color: C.accent1 });
+      { x: 5.0, y: 1.05, w: 4.5, colW: [2.2, 0.55, 1.75], fontSize: 12, rowH: 0.42 });
   }
   {
     const s = content("Hard Constraints", "Methodology");
@@ -396,6 +433,21 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   // ================= Results =================
   section("04", "Results and Analysis", "Four research questions, a worked example and the earlier evaluation", "Results and Analysis");
   {
+    const s = content("Experimental Setup", "Results and Analysis");
+    card(s, 0.5, 1.0, 4.3, 3.55);
+    txt(s, "The main run", { x: 0.7, y: 1.12, w: 3.9, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
+    bullets(s, ["Shipped data: 125 workers, 9 roles, 24 tasks", "7 days from Sunday 2026-12-20, seed 42",
+      "The 24 tasks became 143 places to fill", "Each role: 50 schedules, 200 generations",
+      "13,221 to 23,637 schedules scored per role", "Same settings for 1, 3, 10 and 14 days"], { x: 0.7, y: 1.55, w: 3.95, h: 2.95, fontSize: 13 });
+    table(s, [["Role", "Allowed / staff", "Places"],
+      ["CLN", "30 / 30", "45"], ["DRV", "18 / 18", "28"], ["ELC", "11 / 12", "3"], ["GRD", "12 / 12", "6"], ["HCT", "5 / 8", "7"],
+      ["LAB", "5 / 8", "3"], ["OFA", "7 / 9", "7"], ["PLB", "10 / 10", "9"], ["SEC", "18 / 18", "35"]],
+      { x: 5.1, y: 1.0, w: 4.4, colW: [1.2, 1.9, 1.3], fontSize: 12, rowH: 0.355, align: "center" });
+    card(s, 0.5, 4.65, 9.0, 0.4, "FCE9D6");
+    txt(s, "Each allowed worker gets 0.3 to 1.9 shifts in 7 days, so this data is easy to staff. RQ4 makes one task impossible on purpose.",
+      { x: 0.65, y: 4.65, w: 8.7, h: 0.4, fontSize: 12, bold: true, color: C.text2, valign: "middle" });
+  }
+  {
     const s = content("RQ1: All 24 Tasks at Once", "Results and Analysis");
     const labels = ["Cost", "Fairness", "Preference", "Balanced"];
     const cols = [HEX.accent3, HEX.accent1, HEX.accent2, HEX.dk2];
@@ -440,13 +492,14 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     txt(s, "test cases gave identical schedules and identical f1, f2, f3 in every role, compared with the earlier web version.",
       { x: 0.7, y: 2.15, w: 2.8, h: 1.3, fontSize: 14, align: "center" });
     txt(s, "37 tests pass in all.", { x: 0.7, y: 3.9, w: 2.8, h: 0.4, fontSize: 14, bold: true, color: C.text2, align: "center" });
+    txt(s, "So the earlier evaluation of the method (slide \"Earlier Evaluation\") also applies to this program.", { x: 4.0, y: 4.55, w: 5.5, h: 0.4, fontSize: 12, italic: true, color: C.accent1 });
     txt(s, "Cases", { x: 4.0, y: 1.05, w: 5.4, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
     bullets(s, ["1, 3 and 7 days from Sunday 2026-12-20", "7 days from Wednesday 2026-12-23", "A second week planned after week 1 was assigned"],
       { x: 4.0, y: 1.45, w: 5.4, h: 1.1, fontSize: 14 });
     txt(s, "Two weeks in a row", { x: 4.0, y: 2.65, w: 5.4, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
     bullets(s, ["Week 1 assigned SCH-0001: 143 shifts of 61 workers", "Week 2 counted those 143 shifts as already worked",
       "All 9 roles started from 4 remembered schedules", "Week 2 assigned SCH-0002: 143 shifts of 72 workers"],
-      { x: 4.0, y: 3.05, w: 5.4, h: 1.8, fontSize: 14 });
+      { x: 4.0, y: 3.05, w: 5.4, h: 1.5, fontSize: 14 });
   }
   {
     const s = content("RQ3: Run Time", "Results and Analysis");
@@ -519,6 +572,23 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       { x: 0.5, y: 4.78, w: 9.0, h: 0.3, fontSize: 12, italic: true, color: C.accent5 });
   }
 
+  {
+    const s = content("What the Results Mean", "Results and Analysis");
+    card(s, 0.5, 1.0, 4.35, 3.45);
+    txt(s, "What holds", { x: 0.7, y: 1.12, w: 3.9, h: 0.35, fontSize: 17, bold: true, color: C.accent1 });
+    bullets(s, ["Every task scheduled at once; no printed schedule breaks a rule", "Same schedules as the earlier implementation, so its evaluation applies",
+      "Fronts within 1.12 % of the exact hypervolume", "Lower long-run spread of hours than history-blind, look-back and round-robin"],
+      { x: 0.7, y: 1.6, w: 4.0, h: 2.8, fontSize: 14 });
+    card(s, 5.15, 1.0, 4.35, 3.45);
+    txt(s, "Where it is not best", { x: 5.35, y: 1.12, w: 3.9, h: 0.35, fontSize: 17, bold: true, color: C.accent2 });
+    bullets(s, ["Small requests: an exact solver gives the proven front faster", "A weighted-sum genetic algorithm did better on 2 hard scenarios",
+      "Fewest-hours-first spreads hours more evenly, at a higher cost", "Local search: no measured gain at equal evaluations"],
+      { x: 5.35, y: 1.6, w: 4.0, h: 2.8, fontSize: 14 });
+    card(s, 0.5, 4.55, 9.0, 0.48, "FCE9D6");
+    txt(s, "The office sees the price of each goal: fairness +12.0 % cost, preference fit +7.8 %, Balanced +4.5 %.",
+      { x: 0.65, y: 4.55, w: 8.7, h: 0.48, fontSize: 13, bold: true, color: C.text2, valign: "middle" });
+  }
+
   // ================= Conclusion =================
   pres.addSection({ title: "Conclusion" });
   {
@@ -533,8 +603,21 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       txt(s, a[i][0], { x: 0.7, y, w: 0.8, h: 0.6, fontSize: 16, bold: true, color: C.accent2, valign: "middle" });
       txt(s, a[i][1], { x: 1.55, y, w: 7.8, h: 0.6, fontSize: 14, valign: "middle" });
     }
-    txt(s, "One Python program reads the tasks, staff and settings from spreadsheets, prints four schedules, assigns one and updates the sheets for the next period.",
-      { x: 0.5, y: 4.0, w: 9.0, h: 0.85, fontSize: 15, bold: true, color: C.text2 });
+    card(s, 0.5, 3.98, 9.0, 0.95, "FCE9D6");
+    txt(s, "An office can plan every task from its own spreadsheets, see the price of each goal, and get schedules that break no rule. Each assigned schedule updates the sheets, so the next period is planned from the new state.",
+      { x: 0.7, y: 3.98, w: 8.6, h: 0.95, fontSize: 14, bold: true, color: C.text2, valign: "middle" });
+  }
+  {
+    const s = content("Contributions and Evidence", "Conclusion");
+    table(s, [["Claim", "Evidence", "Strength"],
+      ["Every task at once, no broken rule", "24 tasks, 1 to 14 days, all SOLVED, each schedule checked", "Strong for this data"],
+      ["Same method as the earlier version", "Identical schedules and scores in 5 of 5 cases", "Strong for these cases"],
+      ["A run takes about a minute or less", "Median 40.5 to 52.4 s; single runs up to 66.6 s", "Descriptive"],
+      ["An impossible task is explained", "UT-022: rule HC-1 and the smallest change", "Strong for this case"],
+      ["Fronts close to the exact front", "At least 0.9888 of the exact hypervolume", "Strong for 5 requests"],
+      ["Fairer workload over time", "26 rounds, 3 roles, 30 seeds, A12 = 1.00", "Strong for the simulation"]],
+      { x: 0.5, y: 1.0, w: 9.0, colW: [3.0, 4.1, 1.9], fontSize: 12, rowH: 0.5 });
+    cite(s, "Strong: a test that could have failed and did not. Descriptive: numbers without such a test. Thesis Table 5.1.");
   }
   {
     const s = content("Limitations and Future Work", "Conclusion");
