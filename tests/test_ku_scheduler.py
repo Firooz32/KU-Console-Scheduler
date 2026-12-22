@@ -88,6 +88,71 @@ def test_points_representatives(data, snap):
     assert [i.chromosome.tolist() for i in again.representatives] == [i.chromosome.tolist() for i in res.representatives]
 
 
+def copy_data(tmp_path: Path, tasks: str | None = None, settings: str | None = None) -> Path:
+    """A copy of the campus data with another task list and/or settings sheet."""
+    import shutil
+    d = tmp_path / "ku_campus"
+    shutil.copytree(DATA, d)
+    if tasks is not None:
+        (d / "University_Tasks.csv").write_text(tasks, encoding="utf-8")
+    if settings is not None:
+        (d / "Settings.csv").write_text(settings, encoding="utf-8")
+    return d
+
+
+HEADER = "task_id,task_name,role_id,subskill_id,zone_id,hours_per_unit,quantity,frequency,times_per_week,window,priority\n"
+
+
+# ── Task 2: tasks and settings from the spreadsheets ───────────────────────────────────────────────────────────────
+
+def test_settings_sheet(data):
+    s = ks.load_settings(DATA)
+    assert (s.start, s.num_days, s.seed) == (DAY, 7, 42)
+
+
+@pytest.mark.parametrize("cell, word", [("0", "num_days"), ("abc", "num_days")])
+def test_bad_settings_cell_is_named(tmp_path, cell, word):
+    d = copy_data(tmp_path, settings=f"setting,value\nstart_date,2026-12-20\nnum_days,{cell}\nseed,42\n")
+    with pytest.raises(ValueError, match=word):
+        ks.load_settings(d)
+
+
+def test_every_task_becomes_one_line(data):
+    dates = [DAY + ks.timedelta(days=i) for i in range(7)]
+    lines = ks.task_lines(data, dates)
+    assert len(lines) == len(data.tasks) == 24
+    by = {ln.task_id: ln for ln in lines}
+    assert (by["UT-001"].persons, by["UT-001"].shifts, by["UT-001"].zone, by["UT-001"].days) == (1, ("S2",), "Z-KJA", None)
+    assert by["UT-008"].persons == 2                                         # 4 h x 3 = 12 h on an 8 h shift
+    assert by["UT-005"].days == tuple(dates[i] for i in (1, 3, 5))          # 3 times a week over 7 days
+    assert by["UT-013"].shifts == ("S4",)                                     # Night window
+
+
+def test_per_week_task_over_ten_days(data):
+    dates = [DAY + ks.timedelta(days=i) for i in range(10)]
+    ut5 = next(ln for ln in ks.task_lines(data, dates) if ln.task_id == "UT-005")
+    assert ut5.days == tuple(dates[i] for i in (1, 3, 5, 7, 9))              # ceil(3 x 10 / 7) = 5 days, evenly spread
+
+
+def test_one_task_and_no_task(tmp_path):
+    one = ks.load_data(copy_data(tmp_path, tasks=HEADER + "UT-003,Washrooms,CLN,hall_toilets_washrooms,Z-APR,2,4,daily,,Morning,High\n"))
+    req = ks.build_request(one, ks.Settings(DAY, 3, 42))
+    assert [(ln.task_id, ln.persons) for ln in req.lines] == [("UT-003", 1)] and req.num_days == 3
+    none = ks.load_data(copy_data(tmp_path / "b", tasks=HEADER))
+    assert ks.build_request(none, ks.Settings(DAY, 3, 42)).lines == []
+
+
+@pytest.mark.parametrize("row, word", [
+    ("UT-900,X,CLN,hall_toilets_washrooms,Z-NOWHERE,2,4,daily,,Morning,High", "Z-NOWHERE"),
+    ("UT-901,X,CLN,hall_toilets_washrooms,Z-APR,2,4,daily,,Lunch,High", "Lunch"),
+    ("UT-902,X,CLN,hall_toilets_washrooms,Z-APR,2,4,monthly,,Morning,High", "monthly"),
+])
+def test_bad_task_row_is_named(tmp_path, row, word):
+    bad = ks.load_data(copy_data(tmp_path, tasks=HEADER + row + "\n"))
+    with pytest.raises(ValueError, match=f"{row[:6]}.*{word}"):
+        ks.task_lines(bad, [DAY])
+
+
 def test_checker_finds_a_broken_rule(data, snap):
     prob = points_problem(data, snap)
     bad = ks.Individual(chrom_of(prob, ["009", "009", "012", "029"]))

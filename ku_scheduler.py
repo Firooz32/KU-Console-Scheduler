@@ -146,6 +146,20 @@ class RoleInfo:
     allowed_shifts: tuple[str, ...]     # shifts of the role's Demand_Profile, by start time
 
 
+@dataclass(frozen=True)
+class UTask:
+    """One row of University_Tasks.csv: ``hours_per_unit`` x ``quantity`` hours each time it occurs."""
+    task_id: str
+    name: str
+    role_id: str
+    subskill_id: str
+    zone_id: str
+    hours: float
+    frequency: str                      # daily or per_week
+    times_per_week: int | None
+    window: str                         # Early, Morning, Evening, Night, Flexible (Config campus_window_*)
+
+
 @dataclass
 class Data:
     """Everything read from data/ku_campus once (read-only)."""
@@ -161,6 +175,7 @@ class Data:
     subskills: dict[str, SubSkill]
     staff_zones: dict[str, frozenset[str]]
     roles: dict[str, RoleInfo]
+    tasks: list[UTask]                  # task_id order (the order of the previous version)
 
     @property
     def min_rest(self) -> float:
@@ -212,8 +227,36 @@ def load_data(folder: Path = DATA_DIR) -> Data:
         allowed = sorted({d["shift_id"] for d in demand if d["role_id"] == r["role_id"] and d["shift_id"] in shifts},
                          key=lambda i: (shifts[i].start_h, i))
         roles[r["role_id"]] = RoleInfo(r["role_id"], r["role_name"], tuple(allowed))
+    tasks = sorted((UTask(r["task_id"], r["task_name"], r["role_id"], r["subskill_id"], r["zone_id"],
+                          float(r["hours_per_unit"]) * int(r["quantity"]), r["frequency"].strip(),
+                          int(r["times_per_week"]) if _none(r["times_per_week"]) else None, r["window"].strip())
+                    for r in _rows(folder, "University_Tasks.csv")), key=lambda t: t.task_id)
     return Data(config, shifts, staff, initial, avail, leaves, skills, prefs, zones, subskills,
-                {k: frozenset(v) for k, v in sz.items()}, roles)
+                {k: frozenset(v) for k, v in sz.items()}, roles, tasks)
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Settings.csv: the cells a user changes between runs."""
+    start: date
+    num_days: int
+    seed: int
+
+
+def load_settings(folder: Path = DATA_DIR) -> Settings:
+    """Read Settings.csv (columns setting, value). A bad cell raises ValueError naming it."""
+    cells = {r["setting"].strip(): r["value"].strip() for r in _rows(folder, "Settings.csv")}
+    try:
+        start = date.fromisoformat(cells["start_date"])
+    except (KeyError, ValueError):
+        raise ValueError(f"Settings.csv start_date must be a date like 2026-12-20, got {cells.get('start_date')!r}") from None
+    out = {}
+    for key, default in (("num_days", None), ("seed", "42")):
+        raw = cells.get(key, default)
+        if raw is None or not raw.lstrip("-").isdigit() or (key == "num_days" and int(raw) < 1):
+            raise ValueError(f"Settings.csv {key} must be a whole number" + (" of at least 1" if key == "num_days" else "") + f", got {raw!r}")
+        out[key] = int(raw)
+    return Settings(start, out["num_days"], out["seed"])
 
 
 # ══ 4. SNAPSHOT, REQUEST LINES AND THEIR EXPANSION ═════════════════════════════════════════════════════════════════════
@@ -293,6 +336,7 @@ class Line:
     days: tuple[date, ...] | None       # None = every day of the request
     zone: str | None
     persons_mode: str = "total_per_day"
+    task_id: str = ""
 
 
 @dataclass
@@ -305,6 +349,54 @@ class Request:
     @property
     def dates(self) -> list[date]:
         return [self.start + timedelta(days=i) for i in range(self.num_days)]
+
+
+def window_shift(window: str, data: Data) -> str:
+    """Shift of a time window = the first shift of Config ``campus_window_<window>``."""
+    key = f"campus_window_{window.lower()}"
+    raw = str(data.config.get(key, "")).split(",")[0].strip()
+    if raw not in data.shifts:
+        raise ValueError(f"time window {window!r} is not configured (Config {key} = {data.config.get(key)!r})")
+    return raw
+
+
+def occurrence_days(t: UTask, n_days: int) -> list[int]:
+    """Day indices of the period on which the task occurs: every day (daily), or m = min(N, ceil(times x N / 7)) evenly
+    spread days floor((j + 0.5) x N / m) for a per_week task."""
+    if t.frequency == "daily":
+        return list(range(n_days))
+    if t.frequency != "per_week":
+        raise ValueError(f"frequency {t.frequency!r} must be daily or per_week")
+    m = min(n_days, math.ceil((t.times_per_week or 1) * n_days / 7))
+    return [int((j + 0.5) * n_days / m) for j in range(m)]
+
+
+def task_lines(data: Data, dates: list[date]) -> list[Line]:
+    """Every task of University_Tasks.csv as one requirement line (rules of the previous version's university.py):
+    persons = max(1, ceil(hours / hours of the window's shift)) per occurrence, per_shift, sub-skill level 1, at the task's place."""
+    out: list[Line] = []
+    for t in data.tasks:
+        try:
+            if t.role_id not in data.roles:
+                raise ValueError(f"unknown role {t.role_id!r}")
+            if t.zone_id not in data.zones:
+                raise ValueError(f"unknown place {t.zone_id!r}")
+            if t.subskill_id not in data.subskills:
+                raise ValueError(f"unknown sub-skill {t.subskill_id!r}")
+            shift = window_shift(t.window, data)
+            idx = occurrence_days(t, len(dates))
+        except ValueError as e:
+            raise ValueError(f"University_Tasks.csv {t.task_id}: {e}") from None
+        persons = max(1, math.ceil(t.hours / float(data.shifts[shift].hours) - 1e-9))
+        days = None if len(idx) == len(dates) else tuple(dates[i] for i in idx)
+        out.append(Line(t.role_id, persons, (shift,), t.subskill_id, 1, days, t.zone_id, "per_shift", t.task_id))
+    return out
+
+
+def build_request(data: Data, s: Settings) -> Request:
+    """All tasks over ``s.num_days`` days from ``s.start``."""
+    dates = [s.start + timedelta(days=i) for i in range(s.num_days)]
+    return Request(s.start, s.num_days, task_lines(data, dates), s.seed)
 
 
 @dataclass(frozen=True)
