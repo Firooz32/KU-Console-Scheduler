@@ -19,7 +19,7 @@ const HEX = {
   accent1: "13806F", accent2: "E8892B", accent3: "2F5D8A", accent4: "C0392B",
   accent5: "6B7C80", accent6: "F4C542", hlink: "13806F", folHlink: "2F5D8A",
 };
-const THEME = { name: "KU Scheduler", headFontFace: "Cambria", bodyFontFace: "Calibri", colors: HEX };
+const THEME = { name: "KU Scheduler", headFontFace: "Century Gothic", bodyFontFace: "Century Gothic", colors: HEX };
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
@@ -37,7 +37,7 @@ pres.defineSlideMaster({
   objects: [
     { image: { path: FIG("ku_logo.png"), x: 9.18, y: 0.2, w: 0.42, h: 0.55 } },
     { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.22, w: 8.5, h: 0.66,
-        fontFace: "Cambria", fontSize: 28, bold: true, color: C.text2, valign: "middle", margin: 0 }, text: "" } },
+        fontFace: "Century Gothic", fontSize: 32, bold: true, color: C.text2, valign: "middle", margin: 0 }, text: "" } },
     { text: { text: SHORT, options: { x: 0.5, y: 5.28, w: 6.5, h: 0.25, fontSize: 9, color: C.accent5, margin: 0 } } },
   ],
 });
@@ -45,9 +45,10 @@ pres.defineSlideMaster({
   title: "SECTION",
   background: { color: C.text2 },
   objects: [
+    { rect: { x: 8.38, y: 0.28, w: 1.26, h: 1.44, fill: { color: "FFFFFF" } } },
     { image: { path: FIG("ku_logo.png"), x: 8.55, y: 0.4, w: 0.92, h: 1.2 } },
     { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.35, w: 8.0, h: 0.95,
-        fontFace: "Cambria", fontSize: 40, bold: true, color: C.background1, valign: "middle", align: "left", margin: 0 }, text: "" } },
+        fontFace: "Century Gothic", fontSize: 40, bold: true, color: C.background1, valign: "middle", align: "left", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({ title: "PLAIN", background: { color: C.background1 }, objects: [] });
@@ -95,7 +96,7 @@ const H = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { col
 function table(s, rows, o) {
   const body = rows.map((r, i) => i === 0 ? r.map((c) => (typeof c === "string" ? H(c) : c)) : r.map((c) =>
     typeof c === "string" ? { text: c, options: { fill: { color: i % 2 ? "FFFFFF" : HEX.lt2 } } } : c));
-  s.addTable(body, Object.assign({ fontFace: "Calibri", fontSize: 12, color: HEX.dk1, valign: "middle",
+  s.addTable(body, Object.assign({ fontFace: "Century Gothic", fontSize: 12, color: HEX.dk1, valign: "middle",
     border: { type: "solid", pt: 0.75, color: "C9DDD7" }, margin: [3, 5, 3, 5] }, o));
 }
 function bullets(s, items, o) {
@@ -106,7 +107,7 @@ function section(num, title, sub, name) {
   pres.addSection({ title: name });
   const s = pres.addSlide({ masterName: "SECTION", sectionTitle: name });
   s.addText(title, { placeholder: "title" });
-  txt(s, num, { x: 0.8, y: 1.45, w: 2, h: 0.9, fontSize: 54, bold: true, fontFace: "Cambria", color: C.accent2 });
+  txt(s, num, { x: 0.8, y: 1.45, w: 2, h: 0.9, fontSize: 54, bold: true, fontFace: "Century Gothic", color: C.accent2 });
   txt(s, sub, { x: 0.8, y: 3.35, w: 7.6, h: 0.8, fontSize: 16, color: "D6EAE4" });
   dark.add(slides.length); slides.push(s);
 }
@@ -122,11 +123,12 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "Opening" });
     slides.push(s);
     card(s, 6.75, 0, 3.25, 5.625, C.text2);
+    card(s, 7.35, 0.55, 2.05, 2.42, "FFFFFF");
     s.addImage({ path: FIG("ku_logo.png"), x: 7.6, y: 0.75, w: 1.55, h: 2.02 });
     txt(s, "CSE Discipline\nKhulna University", { x: 6.95, y: 3.05, w: 2.85, h: 0.7, fontSize: 15, bold: true, color: C.background1, align: "center" });
     txt(s, "Thesis Defence\nDecember 2026", { x: 6.95, y: 4.15, w: 2.85, h: 0.6, fontSize: 13, color: "D6EAE4", align: "center" });
     txt(s, "Constraint-Based Multi-Objective Scheduling of University Staff",
-      { x: 0.5, y: 0.55, w: 6.0, h: 1.4, fontSize: 30, bold: true, fontFace: "Cambria", color: C.text2, valign: "middle" });
+      { x: 0.5, y: 0.55, w: 6.0, h: 1.4, fontSize: 30, bold: true, fontFace: "Century Gothic", color: C.text2, valign: "middle" });
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 2.2, w: 1.7, h: 0.38, rectRadius: 0.08, fill: { color: C.accent1 }, line: { color: C.accent1, width: 0 } });
     txt(s, "Presented By", { x: 0.5, y: 2.2, w: 1.7, h: 0.38, fontSize: 14, bold: true, color: C.background1, align: "center", valign: "middle" });
     card(s, 0.5, 2.8, 2.9, 0.95); card(s, 3.6, 2.8, 2.9, 0.95);
@@ -143,17 +145,16 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   // ================= 2. Outline =================
   {
     const s = content("Outline", "Opening");
-    const items = [["FaLightbulb", "Introduction", "Background, motivation, objectives"],
-      ["FaBook", "Literature Review", "Related works and research gaps"],
-      ["FaCogs", "Methodology", "Data, model, algorithm, assign step"],
-      ["FaChartBar", "Results and Analysis", "Four research questions answered"],
-      ["FaFlagCheckered", "Conclusion", "Limitations and future work"],
+    const items = [["FaLightbulb", "Introduction", "Background and objectives"],
+      ["FaBook", "Literature Review", "Works and research gaps"],
+      ["FaCogs", "Methodology", "Data, model, algorithm"],
+      ["FaChartBar", "Results and Analysis", "Answers to four questions"],
+      ["FaFlagCheckered", "Conclusion", "Limits and future work"],
       ["FaListUl", "References", "IEEE numbered list"]];
     for (let i = 0; i < 6; i++) {
       const x = 0.5 + (i % 3) * 3.05, y = 1.2 + Math.floor(i / 3) * 1.85;
       card(s, x, y, 2.85, 1.6);
-      await badge(s, items[i][0], x + 0.2, y + 0.22, 0.6);
-      txt(s, String(i + 1).padStart(2, "0"), { x: x + 2.0, y: y + 0.2, w: 0.65, h: 0.45, fontSize: 22, bold: true, color: C.accent2, align: "right" });
+      txt(s, String(i + 1).padStart(2, "0"), { x: x + 0.2, y: y + 0.25, w: 1.0, h: 0.5, fontSize: 26, bold: true, color: C.accent2 });
       txt(s, items[i][1], { x: x + 0.2, y: y + 0.92, w: 2.5, h: 0.3, fontSize: 16, bold: true, color: C.text2 });
       txt(s, items[i][2], { x: x + 0.2, y: y + 1.2, w: 2.5, h: 0.3, fontSize: 12, color: C.accent5 });
     }
@@ -171,9 +172,8 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     for (let i = 0; i < 3; i++) {
       const x = 0.5 + i * 3.05;
       card(s, x, 1.95, 2.85, 2.35);
-      await badge(s, cards[i][0], x + 0.2, 2.15, 0.6);
-      txt(s, cards[i][1], { x: x + 0.95, y: 2.28, w: 1.8, h: 0.35, fontSize: 18, bold: true, color: C.text2 });
-      txt(s, cards[i][2], { x: x + 0.2, y: 2.95, w: 2.45, h: 1.25, fontSize: 14 });
+      txt(s, cards[i][1], { x: x + 0.2, y: 2.15, w: 2.4, h: 0.35, fontSize: 18, bold: true, color: C.text2 });
+      txt(s, cards[i][2], { x: x + 0.2, y: 2.6, w: 2.45, h: 1.6, fontSize: 14 });
     }
     txt(s, "Example task: the washrooms of Aparajita Hall need 8 hours of cleaning every morning.",
       { x: 0.5, y: 4.5, w: 9.0, h: 0.35, fontSize: 14, italic: true, color: C.accent1 });
@@ -187,13 +187,13 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["FaHeart", "Preference", "Fit with each worker's preferred shifts and skill level.", C.accent2]];
     for (let i = 0; i < 3; i++) {
       const x = 0.5 + i * 3.05;
-      card(s, x, 2.0, 2.85, 1.95);
+      card(s, x, 2.0, 2.85, 2.15);
       await badge(s, g[i][0], x + 1.1, 2.15, 0.65, g[i][3]);
       txt(s, g[i][1], { x: x + 0.2, y: 2.9, w: 2.45, h: 0.35, fontSize: 18, bold: true, color: C.text2, align: "center" });
       txt(s, g[i][2], { x: x + 0.2, y: 3.28, w: 2.45, h: 0.6, fontSize: 13, align: "center" });
     }
     txt(s, "No single schedule is best on all three. So we return a set of trade-offs and show four of them: the cheapest, the fairest, the best fit and a balanced one.",
-      { x: 0.5, y: 4.2, w: 9.0, h: 0.65, fontSize: 15, bold: true, color: C.text2 });
+      { x: 0.5, y: 4.3, w: 9.0, h: 0.65, fontSize: 14, bold: true, color: C.text2 });
   }
   {
     const s = content("Motivation", "Introduction");
@@ -203,13 +203,11 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     for (let i = 0; i < 3; i++) {
       const x = 0.5 + i * 3.05;
       card(s, x, 1.15, 2.85, 2.2);
-      txt(s, st[i][0], { x: x + 0.2, y: 1.3, w: 2.45, h: 0.8, fontSize: 40, bold: true, fontFace: "Cambria", color: C.accent2 });
+      txt(s, st[i][0], { x: x + 0.2, y: 1.3, w: 2.45, h: 0.8, fontSize: 40, bold: true, fontFace: "Century Gothic", color: C.accent2 });
       txt(s, st[i][1], { x: x + 0.2, y: 2.15, w: 2.45, h: 1.1, fontSize: 13 });
     }
-    await badge(s, "FaExclamationCircle", 0.5, 3.65, 0.5, C.accent3);
-    txt(s, "Fairness over several planning periods is named as the most important open direction [2].", { x: 1.15, y: 3.72, w: 8.3, h: 0.4, fontSize: 15 });
-    await badge(s, "FaExclamationCircle", 0.5, 4.3, 0.5, C.accent3);
-    txt(s, "Penalty-based searches can return schedules that break labour rules [6], [12].", { x: 1.15, y: 4.37, w: 8.3, h: 0.4, fontSize: 15 });
+    bullets(s, ["Fairness over several planning periods is named as the most important open direction [2].",
+      "Penalty-based searches can return schedules that break labour rules [6], [12]."], { x: 0.5, y: 3.6, w: 9.0, h: 1.2, fontSize: 15 });
     cite(s, "[1] Böðvarsdóttir and Stidsen, 2025;  [2] Fuchs et al., 2025;  [4] Xue et al., 2025;  [6] Patel et al., 2025;  [12] Abayomi-Alli et al., 2022");
   }
   {
@@ -235,7 +233,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     for (let i = 0; i < 4; i++) {
       const x = 0.5 + (i % 2) * 4.6, y = 1.1 + Math.floor(i / 2) * 1.95;
       card(s, x, y, 4.4, 1.75);
-      txt(s, rq[i][0], { x: x + 0.2, y: y + 0.15, w: 0.9, h: 0.45, fontSize: 22, bold: true, fontFace: "Cambria", color: C.accent2 });
+      txt(s, rq[i][0], { x: x + 0.2, y: y + 0.15, w: 0.9, h: 0.45, fontSize: 22, bold: true, fontFace: "Century Gothic", color: C.accent2 });
       txt(s, rq[i][1], { x: x + 1.1, y: y + 0.2, w: 3.1, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
       txt(s, rq[i][2], { x: x + 0.2, y: y + 0.7, w: 4.0, h: 0.95, fontSize: 14 });
     }
@@ -261,7 +259,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     cite(s, "Full table with sixteen works: Table 2.1 of the thesis. References on the last slides.");
   }
   {
-    const s = content("Research Gaps and Our Answers", "Literature Review");
+    const s = content("Research Gaps", "Literature Review");
     const gp = [["University support staff not studied", "Schedule a whole task list, one sub-problem per role"],
       ["Fairness over many weeks rarely optimised", "Fairness objective reads eight weeks of hours"],
       ["Little attention to the step after the front", "Pick four representatives and show them side by side"],
@@ -280,7 +278,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   // ================= Methodology =================
   section("03", "Methodology", "Data, the problem model, the memetic NSGA-II and the assign step", "Methodology");
   {
-    const s = content("Overview of the Proposed System", "Methodology");
+    const s = content("Proposed System Overview", "Methodology");
     s.addImage({ path: FIG("fig_workflow.png"), x: 0.5, y: 1.0, w: 5.45, h: 3.73 });
     caption(s, "Figure 1: From the spreadsheets to the four schedules", 0.5, 4.75, 5.45);
     const st = ["Read the spreadsheets once", "Split the tasks by role", "Test if each demand can be met", "Run the memetic NSGA-II per role", "Check and print four schedules", "Assign one and update the sheets"];
@@ -297,7 +295,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     for (let i = 0; i < 5; i++) {
       const x = 0.5 + i * 1.82;
       card(s, x, 1.05, 1.66, 1.15);
-      txt(s, st[i][0], { x, y: 1.1, w: 1.66, h: 0.65, fontSize: 32, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
+      txt(s, st[i][0], { x, y: 1.1, w: 1.66, h: 0.65, fontSize: 32, bold: true, fontFace: "Century Gothic", color: C.accent1, align: "center" });
       txt(s, st[i][1], { x, y: 1.75, w: 1.66, h: 0.3, fontSize: 13, color: C.text2, align: "center" });
     }
     table(s, [["Shift", "Name", "Time", "Hours", "Pay ×"],
@@ -305,8 +303,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["S3", "Evening", "14:00–22:00", "8", "1.0"], ["S4", "Night", "22:00–06:00", "8", "1.25"], ["S5", "Short half-day", "09:00–13:00", "4", "1.0"]],
       { x: 0.5, y: 2.45, w: 5.0, colW: [0.65, 1.45, 1.4, 0.7, 0.8], fontSize: 12, rowH: 0.36 });
     card(s, 5.8, 2.45, 3.7, 2.2);
-    await badge(s, "FaInfoCircle", 6.0, 2.62, 0.5, C.accent2);
-    txt(s, "Synthetic data", { x: 6.65, y: 2.7, w: 2.7, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
+    txt(s, "Synthetic data", { x: 6.0, y: 2.65, w: 3.3, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
     txt(s, "Modelled on the posts, buildings and halls of Khulna University. It holds no records of real staff, and the names are invented.",
       { x: 6.0, y: 3.25, w: 3.3, h: 1.3, fontSize: 13 });
     cite(s, "Week runs Sunday to Saturday; Friday and Saturday are the weekend. Rest 10 h, weekly cap 40 + 8 h overtime.");
@@ -321,12 +318,12 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       "num_days can be any whole number of at least 1.",
       "The same seed gives the same schedules."], { x: 0.5, y: 3.85, w: 4.2, h: 1.1, fontSize: 13 });
     table(s, [["File", "Rows", "Holds"],
-      ["University_Tasks.csv", "24", "The tasks"], ["Staff.csv", "125", "Workers and 8-week hours"],
-      ["Availability.csv", "875", "Free weekdays and hours"], ["Leave_Unavailability.csv", "27", "Leave"],
-      ["Skills.csv", "247", "Sub-skills and levels"], ["Preferences.csv", "125", "Preferred and avoided shifts"],
-      ["Staff_Zones.csv", "981", "Places a worker may go"]],
-      { x: 5.0, y: 1.05, w: 4.5, colW: [2.05, 0.6, 1.85], fontSize: 11, rowH: 0.34 });
-    txt(s, "All files are CSV and open in Excel. No typed input, no UI.", { x: 5.0, y: 4.0, w: 4.5, h: 0.5, fontSize: 13, italic: true, color: C.accent1 });
+      ["University_Tasks.csv", "24", "The tasks"], ["Staff.csv", "125", "Workers, 8-week hours"],
+      ["Availability.csv", "875", "Free days and hours"], ["Leave_Unavailability.csv", "27", "Leave"],
+      ["Skills.csv", "247", "Sub-skills and levels"], ["Preferences.csv", "125", "Preferred shifts"],
+      ["Staff_Zones.csv", "981", "Allowed places"]],
+      { x: 5.0, y: 1.05, w: 4.5, colW: [2.2, 0.55, 1.75], fontSize: 11, rowH: 0.34 });
+    txt(s, "All files are CSV and open in Excel. No typed input, no UI.", { x: 5.0, y: 4.3, w: 4.5, h: 0.5, fontSize: 13, italic: true, color: C.accent1 });
   }
   {
     const s = content("Hard Constraints", "Methodology");
@@ -337,14 +334,13 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["H7", "Sub-skill level and certificate", "HC-6"], ["H8", "Worker state; place and gender", "STATE, PLACE"]],
       { x: 0.5, y: 1.05, w: 5.9, colW: [0.5, 4.0, 1.4], fontSize: 12, rowH: 0.4 });
     card(s, 6.7, 1.05, 2.8, 3.6);
-    await badge(s, "FaShieldAlt", 7.75, 1.25, 0.7);
-    txt(s, "V = 0", { x: 6.8, y: 2.05, w: 2.6, h: 0.6, fontSize: 32, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
+    txt(s, "V = 0", { x: 6.8, y: 1.45, w: 2.6, h: 0.6, fontSize: 32, bold: true, fontFace: "Century Gothic", color: C.accent1, align: "center" });
     txt(s, "Every printed schedule breaks no hard rule. A separate checker, which shares no code with the search, confirms it.",
-      { x: 6.9, y: 2.75, w: 2.4, h: 1.7, fontSize: 13, align: "center" });
+      { x: 6.9, y: 2.25, w: 2.4, h: 2.2, fontSize: 14, align: "center" });
   }
   {
-    const s = content("Three Objectives (All Minimised)", "Methodology");
-    const ob = [["FaMoneyBillWave", "f1  Cost", C.accent3, ["Pay for the new shifts", "Night × 1.25, weekend × 1.1", "Overtime extra × 2.0", "Overtime already paid is not counted again"]],
+    const s = content("Three Objectives", "Methodology");
+    const ob = [["FaMoneyBillWave", "f1  Cost", C.accent3, ["Pay for the new shifts", "Night shift × 1.25", "Weekend × 1.1", "Overtime extra × 2.0", "Overtime already paid is not counted again"]],
       ["FaBalanceScale", "f2  Fairness", C.accent1, ["Spread of 8-week hours plus new hours", "Plus 0.25 × spread of unpopular shifts", "History decides who should work more"]],
       ["FaHeart", "f3  Mismatch", C.accent2, ["Rank penalty: 1st 0, 2nd 1, other 2, avoided 3", "Times the worker's weight (1, 2 or 3)", "Plus the gap to the required skill level"]]];
     for (let i = 0; i < 3; i++) {
@@ -357,7 +353,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     cite(s, "Each objective is scaled to [0, 1] with fixed bounds before any dominance test. Tables show raw values.");
   }
   {
-    const s = content("Proposed Constraint-Aware Memetic NSGA-II", "Methodology");
+    const s = content("Proposed Method", "Methodology");
     s.addImage({ path: FIG("fig_algorithm.png"), x: 1.05, y: 0.98, w: 7.9, h: 3.75 });
     caption(s, "Figure 2: One run of the constraint-aware memetic NSGA-II for one role", 0.5, 4.75, 9.0);
     cite(s, "NSGA-II [17] with Deb's constrained domination [18]");
@@ -383,7 +379,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       { x: 0.7, y: 4.12, w: 8.6, h: 0.7, fontSize: 13, valign: "middle" });
   }
   {
-    const s = content("Assign Step: The Next Run Uses Updated Data", "Methodology");
+    const s = content("Assign Step and Next Run", "Methodology");
     const st = [["FaPlay", "Run", "Plan num_days from start_date"], ["FaCheckCircle", "Assign", "The schedule named in Settings.csv"],
       ["FaFileExcel", "Update sheets", "Assigned shifts, 8-week hours, schedule memory"], ["FaRedo", "Next run", "Plans the next days from the new state"]];
     for (let i = 0; i < 4; i++) {
@@ -419,7 +415,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     });
     caption(s, "Figure 4: The four schedules for 7 days (lower is better on every chart)", 0.5, 4.3, 9.0);
     card(s, 0.5, 4.62, 9.0, 0.36, "FCE9D6");
-    txt(s, "Status SOLVED. Every schedule passed the separate check: V = 0. Runs of 1, 3, 10 and 14 days were also all SOLVED.",
+    txt(s, "Status SOLVED. Every schedule passed the separate check (V = 0).",
       { x: 0.65, y: 4.62, w: 8.7, h: 0.36, fontSize: 12, bold: true, color: C.text2, valign: "middle" });
   }
   {
@@ -433,7 +429,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.2, y: 1.2, w: 2.45, h: 0.45, rectRadius: 0.08, fill: { color: t[i][1] }, line: { color: t[i][1], width: 0 } });
       txt(s, t[i][0] + " schedule", { x: x + 0.2, y: 1.2, w: 2.45, h: 0.45, fontSize: 15, bold: true, color: C.background1, align: "center", valign: "middle" });
       t[i][2].forEach((v, j) => {
-        txt(s, v[0], { x: x + 0.2, y: 1.85 + j * 0.8, w: 1.45, h: 0.6, fontSize: 24, bold: true, fontFace: "Cambria", color: t[i][1], valign: "middle" });
+        txt(s, v[0], { x: x + 0.2, y: 1.85 + j * 0.8, w: 1.45, h: 0.6, fontSize: 24, bold: true, fontFace: "Century Gothic", color: t[i][1], valign: "middle" });
         txt(s, v[1], { x: x + 1.65, y: 1.85 + j * 0.8, w: 1.1, h: 0.6, fontSize: 13, valign: "middle" });
       });
     }
@@ -443,7 +439,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   {
     const s = content("RQ2: Exactly the Same Method", "Results and Analysis");
     card(s, 0.5, 1.05, 3.2, 3.8);
-    txt(s, "5 / 5", { x: 0.5, y: 1.2, w: 3.2, h: 0.9, fontSize: 48, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
+    txt(s, "5 / 5", { x: 0.5, y: 1.2, w: 3.2, h: 0.9, fontSize: 48, bold: true, fontFace: "Century Gothic", color: C.accent1, align: "center" });
     txt(s, "test cases gave identical schedules and identical f1, f2, f3 in every role, compared with the earlier web version.",
       { x: 0.7, y: 2.15, w: 2.8, h: 1.3, fontSize: 14, align: "center" });
     txt(s, "37 tests pass in all.", { x: 0.7, y: 3.9, w: 2.8, h: 0.4, fontSize: 14, bold: true, color: C.text2, align: "center" });
@@ -462,8 +458,8 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
         showTitle: true, title: "Median of three runs, whole task list (s)", showLegend: false, valAxisMinVal: 0, dataLabelFormatCode: "0.0" }, chartText));
     caption(s, "Figure 5: Run time against the number of days", 0.4, 4.7, 5.6);
     card(s, 6.3, 1.05, 3.2, 1.6);
-    txt(s, "11.4 ×", { x: 6.3, y: 1.12, w: 1.6, h: 0.7, fontSize: 28, bold: true, fontFace: "Cambria", color: C.accent2, align: "center" });
-    txt(s, "1.29 ×", { x: 7.9, y: 1.12, w: 1.6, h: 0.7, fontSize: 28, bold: true, fontFace: "Cambria", color: C.accent1, align: "center" });
+    txt(s, "11.4 ×", { x: 6.3, y: 1.12, w: 1.6, h: 0.7, fontSize: 28, bold: true, fontFace: "Century Gothic", color: C.accent2, align: "center" });
+    txt(s, "1.29 ×", { x: 7.9, y: 1.12, w: 1.6, h: 0.7, fontSize: 28, bold: true, fontFace: "Century Gothic", color: C.accent1, align: "center" });
     txt(s, "more places\n(25 → 286)", { x: 6.3, y: 1.85, w: 1.6, h: 0.7, fontSize: 12, align: "center" });
     txt(s, "more time\n(1 → 14 days)", { x: 7.9, y: 1.85, w: 1.6, h: 0.7, fontSize: 12, align: "center" });
     bullets(s, ["Most of the time goes to the 200 generations of each of the 9 roles.", "Single runs varied: one 14-day run took 66.6 s.",
@@ -477,14 +473,14 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       ["009, 010, 012, 029", "Salma (014)", { text: "2005.6", options: { bold: true, color: HEX.accent3 } }, "26.77", "17", "She has the highest rate"],
       ["009, 014, 012, 029", "Sultana (010)", "2088.8", { text: "25.30", options: { bold: true, color: HEX.accent1 } }, "19", "Most hours in 8 weeks"],
       ["009, 010, 012, 014", "Tahmina (029)", "2054.4", "29.93", { text: "15", options: { bold: true, color: HEX.accent2 } }, "S2 not preferred; weight 3.0"]],
-      { x: 0.5, y: 1.7, w: 9.0, colW: [1.75, 1.35, 0.95, 0.8, 0.7, 3.45], fontSize: 13, rowH: 0.45 });
+      { x: 0.5, y: 1.7, w: 9.0, colW: [1.75, 1.55, 0.9, 0.75, 0.6, 3.45], fontSize: 13, rowH: 0.45 });
     caption(s, "Table 2: Three teams scored by hand (V = 0 for all three)", 0.5, 3.6, 9.0);
     card(s, 0.5, 4.0, 9.0, 0.85, "FCE9D6");
     txt(s, "The search found the same answer: its Cost, Fairness and Preference representatives leave out Salma, Sultana and Tahmina.",
       { x: 0.7, y: 4.05, w: 8.6, h: 0.75, fontSize: 14, bold: true, color: C.text2, valign: "middle" });
   }
   {
-    const s = content("RQ4: A Task That Cannot Be Staffed", "Results and Analysis");
+    const s = content("RQ4: An Impossible Task", "Results and Analysis");
     txt(s, "In a copy of the data, guest house task UT-022 asked for 6 caretakers every day. Only 5 hold the sub-skill, and fewer work weekends.",
       { x: 0.5, y: 1.0, w: 9.0, h: 0.6, fontSize: 14 });
     card(s, 0.5, 1.7, 9.0, 1.15, "1F2A2E");
@@ -497,15 +493,15 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
       { x: 6.0, y: 3.1, w: 3.5, h: 1.8, fontSize: 14 });
   }
   {
-    const s = content("Earlier Evaluation of the Method", "Results and Analysis");
+    const s = content("Earlier Evaluation", "Results and Analysis");
     const cards = [["Compared with an exact solver", "≥ 0.9888", ["of the exact hypervolume on 5 requests, 30 seeds", "The solver was faster on 4 of 5 small requests"]],
-      ["Compared with a penalty method [6]", "0 %", ["of our front members broke a hard rule", "The penalty method: 12.7 % to 89.5 %"]],
+      ["Compared with a penalty method [6]", "0 %", ["of our front members broke a hard rule", "Penalty method: 12.7 to 89.5 %"]],
       ["Fairness over 26 weeks", "30.4 to 86.7 %", ["lower spread of hours than history-blind, look-back [5] and round-robin", "Fewest-hours-first is more even, but costs more"]]];
     for (let i = 0; i < 3; i++) {
       const x = 0.5 + i * 3.05;
       card(s, x, 1.05, 2.85, 3.1);
       txt(s, cards[i][0], { x: x + 0.2, y: 1.15, w: 2.5, h: 0.45, fontSize: 13, bold: true, color: C.text2 });
-      txt(s, cards[i][1], { x: x + 0.2, y: 1.6, w: 2.45, h: 0.65, fontSize: i === 2 ? 24 : 32, bold: true, fontFace: "Cambria", color: C.accent1, valign: "middle" });
+      txt(s, cards[i][1], { x: x + 0.2, y: 1.6, w: 2.45, h: 0.65, fontSize: i === 2 ? 24 : 32, bold: true, fontFace: "Century Gothic", color: C.accent1, valign: "middle" });
       bullets(s, cards[i][2], { x: x + 0.2, y: 2.4, w: 2.5, h: 1.7, fontSize: 13 });
     }
     txt(s, "Measured earlier with the earlier implementation on a second synthetic data set (149 workers). RQ2 shows the program uses the same method.",
@@ -531,29 +527,26 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   {
     const s = content("Conclusion", "Conclusion");
     const a = [["RQ1", "All 24 tasks scheduled at once for 1 to 14 days, all SOLVED, V = 0."],
-      ["RQ2", "Identical schedules to the earlier implementation in 5 of 5 cases, with the second week."],
+      ["RQ2", "Same schedules as the earlier implementation in all 5 cases."],
       ["RQ3", "Median 40.5 s (1 day) to 52.4 s (14 days) on our laptop."],
       ["RQ4", "Blocking rule HC-1 and the smallest change named; the other 23 tasks scheduled."]];
     for (let i = 0; i < 4; i++) {
       const y = 1.05 + i * 0.72;
       card(s, 0.5, y, 9.0, 0.6);
-      await badge(s, "FaCheck", 0.62, y + 0.09, 0.42);
-      txt(s, a[i][0], { x: 1.2, y, w: 0.7, h: 0.6, fontSize: 16, bold: true, color: C.accent2, valign: "middle" });
-      txt(s, a[i][1], { x: 1.9, y, w: 7.4, h: 0.6, fontSize: 14, valign: "middle" });
+      txt(s, a[i][0], { x: 0.7, y, w: 0.8, h: 0.6, fontSize: 16, bold: true, color: C.accent2, valign: "middle" });
+      txt(s, a[i][1], { x: 1.55, y, w: 7.8, h: 0.6, fontSize: 14, valign: "middle" });
     }
     txt(s, "One Python program reads the tasks, staff and settings from spreadsheets, prints four schedules, assigns one and updates the sheets for the next period.",
       { x: 0.5, y: 4.0, w: 9.0, h: 0.85, fontSize: 15, bold: true, color: C.text2 });
   }
   {
     const s = content("Limitations and Future Work", "Conclusion");
-    card(s, 0.5, 1.05, 4.35, 3.0);
-    await badge(s, "FaExclamationTriangle", 0.7, 1.2, 0.55, C.accent4);
-    txt(s, "Limitations", { x: 1.4, y: 1.27, w: 3.2, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
+    card(s, 0.5, 1.05, 4.35, 3.6);
+    txt(s, "Limitations", { x: 0.7, y: 1.27, w: 3.2, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
     bullets(s, ["Synthetic data; the staff is large for the tasks", "Fixed shifts and exact demand", "An assigned schedule cannot be undone",
       "The schedule kind is chosen before the run", "Not yet used by office staff"], { x: 0.7, y: 1.95, w: 4.0, h: 2.85, fontSize: 14 });
-    card(s, 5.15, 1.05, 4.35, 3.0);
-    await badge(s, "FaRocket", 5.35, 1.2, 0.55, C.accent1);
-    txt(s, "Future work", { x: 6.05, y: 1.27, w: 3.2, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
+    card(s, 5.15, 1.05, 4.35, 3.6);
+    txt(s, "Future work", { x: 5.35, y: 1.27, w: 3.2, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
     bullets(s, ["A trial with a university office", "A case study on anonymised real rosters", "Drop hours older than eight weeks",
       "Undo an assigned schedule", "An exact solver for small roles"], { x: 5.35, y: 1.95, w: 4.0, h: 2.85, fontSize: 14 });
   }
@@ -585,9 +578,9 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
     "[22] E. Zitzler and L. Thiele, \"Multiobjective evolutionary algorithms: A comparative case study and the strength Pareto approach,\" IEEE TEVC, vol. 3, no. 4, 1999.",
     "[23] H. W. Kuhn, \"The Hungarian method for the assignment problem,\" Naval Res. Logist. Q., vol. 2, no. 1–2, 1955.",
     "[24] \"The Bangladesh Labour Act, 2006,\" Chapter IX, sections 100 to 111, lawyersnjurists.com, read 3 November 2026."];
-  for (let p = 0; p < 2; p++) {
+  for (let p = 0; p < 3; p++) {
     const s = content("References" + (p ? " (cont.)" : ""), "References");
-    s.addText(refs.slice(p * 12, p * 12 + 12).map((r, i) => ({ text: r, options: { breakLine: i < 11, paraSpaceAfter: 4 } })),
+    s.addText(refs.slice(p * 8, p * 8 + 8).map((r, i) => ({ text: r, options: { breakLine: i < 7, paraSpaceAfter: 6 } })),
       { isTextBox: true, x: 0.5, y: 1.0, w: 9.0, h: 4.15, fontSize: 11, color: C.text1, valign: "top", margin: 0 });
   }
 
@@ -596,7 +589,7 @@ const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
   {
     const s = pres.addSlide({ masterName: "SECTION", sectionTitle: "Closing" });
     s.addText("Thank You", { placeholder: "title" });
-    txt(s, "Any Queries?", { x: 0.8, y: 3.35, w: 6, h: 0.6, fontSize: 26, bold: true, fontFace: "Cambria", color: C.accent2 });
+    txt(s, "Any Queries?", { x: 0.8, y: 3.35, w: 6, h: 0.6, fontSize: 26, bold: true, fontFace: "Century Gothic", color: C.accent2 });
     txt(s, "Taohiduzzaman Firoz (210232)  ·  Antu Ghosh Shanto (210206)\nCSE Discipline, Khulna University", { x: 0.8, y: 4.15, w: 7.5, h: 0.7, fontSize: 14, color: "D6EAE4" });
     dark.add(slides.length); slides.push(s);
   }
