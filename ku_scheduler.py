@@ -1991,7 +1991,11 @@ def main(argv: list[str] | None = None, params: dict | None = None) -> int:
         print(f"  {n_shifts} shifts of {n_workers} workers added to {ASSIGNED_FILE}.")
         print("  Staff.csv updated: 8-week hours, shifts, unpopular shifts, last worked date, this week's hours and status.")
         print(f"  {MEMORY_FILE}: the four schedules of every role are kept as starting points for the next run.")
-        print(f"  Settings.csv start_date is now {settings.start + timedelta(days=settings.num_days)}: the next run plans the next days.")
+        nxt = settings.start + timedelta(days=settings.num_days)
+        if settings.auto_start:
+            print(f"  Settings.csv start_date stays empty: the next run starts today, or on {nxt} if that is later.")
+        else:
+            print(f"  Settings.csv start_date is now {nxt}: the next run plans the next days.")
     return 0
 
 

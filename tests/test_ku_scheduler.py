@@ -312,7 +312,8 @@ def test_empty_start_date_after_assign_stays_empty_and_skips_assigned_days(tmp_p
     last = max(r["date"] for r in _csv(d / "Schedule_Assignments.csv"))
     assert ks.load_settings(d).start == date.fromisoformat(last) + timedelta(days=1)           # no day is planned twice
     assert ks.load_settings(d).start == date.today() + timedelta(days=3)
-    assert "start_date is empty" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "start_date is empty" in out and "start_date stays empty" in out and "start_date is now" not in out
 
 
 def test_assign_none_changes_no_file(tmp_path):
