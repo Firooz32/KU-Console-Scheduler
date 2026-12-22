@@ -27,6 +27,8 @@ $py = "..\KU_Staff_Scheduling_Thesis\backend\.venv\Scripts\python.exe"   # Pytho
 & $py -m pytest -q tests/test_ku_scheduler.py           # fast: 26 passed, about 15 to 25 s
 & $py -m pytest -q                                      # plus the comparison with the old version: 30 passed, about 5 to 6 min
 & $py tests/measure_time.py                             # rewrites docs/timing.md (about 12 min)
+python docs/thesis/check_thesis.py                      # thesis numbers, citations, references (system Python)
+python docs/thesis/build_thesis.py docs/thesis/dist/KU_Thesis_Console_Scheduler.docx   # Word file (system Python)
 ```
 
 ## Rules for working here
