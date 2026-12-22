@@ -128,7 +128,8 @@ In a copy of the data, the guest house task UT-022 was changed from 1 unit to 6 
 The program found before any search that the task cannot be met. It printed:
 
 ```
-UT-022 (HCT): On 2026-12-25, only 4 allowed worker(s) but 6 needed for S2 [HC-1]
+UT-022 (HCT): On 2026-12-25, only 4 allowed worker(s)
+  but 6 needed for S2 [HC-1]
   Smallest change: add 2 more allowed worker(s) or ask for 4 person(s).
 ```
 
@@ -151,7 +152,7 @@ The answer to RQ4 is yes for the case tested. The program named the binding rule
 
 The method of this program was evaluated earlier in this thesis work, before the move to one program. That evaluation used the earlier implementation and a second synthetic data set of 149 workers in 12 roles, with 30 seeds per comparison and decision rules fixed before each experiment. Its statistics used the Wilcoxon signed-rank test with the Holm correction [21], the Vargha-Delaney effect size [20] and the hypervolume [22]. Section 4.2 shows that the program gives the same schedules as the earlier implementation, so these findings describe the program's method. They were not run again with the program. This section gives the main results. Each number below was measured in that earlier work.
 
-### 4.6.1 Against an exact solver
+### 4.6.1 Against an Exact Solver
 
 An exact constraint-programming model (CP-SAT) was first checked on three tiny instances that can be enumerated. Its optima of f1, f2 and f3 equalled the enumerated optima in 9 of 9 cases. It then produced fully proven fronts for five single-role benchmark requests of 12 to 35 assignments. Table 4.9 sets them against the method with population 50, 200 generations and local search on 20 % of the children, which are the settings of the program.
 
@@ -167,15 +168,15 @@ An exact constraint-programming model (CP-SAT) was first checked on three tiny i
 
 The best f2 equalled the proven optimum in every run. The fronts reached at least 0.9888 of the exact hypervolume, and no returned point beat an exact point in any of the 150 runs. The solver was faster on four of the five requests. On a ladder of growing requests, the solver proved the whole front within 8 s up to about 20 assignments and failed between 28 and 42 assignments on four of five paths, while the search returned a feasible front on every feasible rung. For small requests an exact solver is therefore enough.
 
-### 4.6.2 Against methods from earlier studies
+### 4.6.2 Against Methods from Earlier Studies
 
 A penalty-based NSGA-II adapted from Patel et al. [6] (B1) had the same budget but treated the hard rules as penalties. On the five requests, 12.7 % to 89.5 % of its front members broke at least one hard rule, against 0 % for the method. On four harder scenarios B1 found no feasible schedule in any of its 120 runs. A weighted-sum genetic algorithm had a higher mean hypervolume than NSGA-II without local search in two of the four harder scenarios, so the method is not the best everywhere.
 
-### 4.6.3 Local search
+### 4.6.3 Local Search
 
 At an equal budget of 21,000 evaluations, no arm with the one-gene local search of Section 3.4.6 beat plain NSGA-II by the rule fixed in advance. So the local search of the program adds no measured gain over the same number of extra evaluations. It is kept so that the method stays the same as in the earlier implementation. The earlier work also tested a move that re-assigns a whole day at once. In four hard scenarios it raised the hypervolume in all four, at a higher run time. The schedule memory was switched on in the earlier service, and the program has it too (Section 3.4.4). The day move was an option of a single request, switched off by default, and the program does not include it.
 
-### 4.6.4 Fairness over many weeks
+### 4.6.4 Fairness over Many Weeks
 
 Twenty-six weekly rounds were simulated for cleaners, drivers and guards, with each round's hours added to the history. Over rounds 14 to 26, the method that reads the cumulative history had a lower spread of cumulative hours than the same search without history, a look-back programme adapted from İşeri et al. [5] and a round-robin rotation, by 30.4 % to 86.7 %, with A12 = 1.00 in every test (Table 4.10). A rule that always picks the workers with the fewest hours had a lower spread still, but it cost 11,594 to 27,646 Tk more over 26 rounds and fitted preferences worse. Against the history-blind search, each hour of spread removed cost 79 to 280 Tk.
 

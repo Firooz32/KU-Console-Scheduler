@@ -1,6 +1,6 @@
 # Chapter 2: Literature Review
 
-## 2.1 Introduction and scope
+## 2.1 Introduction and Scope
 
 This chapter places the scheduling of university support staff within the research on automatic staff scheduling. Six questions guide it:
 
@@ -15,7 +15,7 @@ Sixteen works form the core. They are a survey of workforce scheduling and routi
 
 The works came from the two reviews [1], [2] and from nine web-search queries. We ran the queries on 31 October 2026 with a general search engine, not a bibliographic database. For each query we screened the first ten results by title and snippet, and we kept works on staff rostering whose full text we could read. Of 90 results screened, we read six in full and cite four [13] to [16]. Several works on fairness over time could not be read, and we make no claim about them. The search is not systematic, and Chapter 5 treats this as a limit.
 
-## 2.2 Staff scheduling problems and where this problem sits
+## 2.2 Staff Scheduling Problems and Where This Problem Sits
 
 Staff scheduling covers several decisions: which shifts exist, how many staff each shift needs, and who takes which shift. Following Xue et al. [4], we call the first decision shift design and the last one shift assignment. Two neighbouring problem families matter here.
 
@@ -25,9 +25,9 @@ In shift assignment, or rostering, the shifts are given and workers are assigned
 
 Our problem is fixed-shift rostering with a mixed workforce. There are five fixed shifts, and one of them crosses midnight. Each role has its own group of staff. Workers have skills, availability windows, approved leave and a list of places where they may work. The rules include minimum rest, a weekly hour cap with overtime, and exact demand. The setting also differs from most papers in three ways. Several independent roles are planned together. The demand comes from a list of tasks with places and time windows. And the hours each person has already worked enter the fairness goal.
 
-## 2.3 Solution methods
+## 2.3 Solution Methods
 
-### 2.3.1 Exact methods
+### 2.3.1 Exact Methods
 
 Integer programming is the most common exact approach. İşeri, Güner and Güner [5] schedule a restaurant with 121 employees, eleven skill types and two skill levels. Their two-stage integer programme is solved by FICO Xpress in 0.1 s and 3.1 s. Exact methods are limited by instance size. Otero-Caicedo et al. [7] solve their two-objective nurse model with the epsilon-constraint method and CPLEX. Beyond 25 nurses and 21 days, the solver found no feasible solution within an hour. Xue et al. [4] report that Gurobi could not finish their models within a few hours, so they compare their heuristics with the best solver solution found in the same time. In the average row of their Table 10, the solver's solutions are still better than those of the memetic algorithm: 2731.04 for the one-stage and 2963.27 for the two-stage model, against 3049.66 (all minimised). A metaheuristic is therefore not automatically better than a solver, and a fair study has to test it against one.
 
@@ -35,7 +35,7 @@ Integer programming is the most common exact approach. İşeri, Güner and Güne
 
 Genetic algorithms dominate the method papers. Patel, Deodhar and Birru [6] apply NSGA-II (population 400, 50 generations) to hospital units planned in 30-minute slots. Otero-Caicedo et al. [7] use NSGA-II with a swap-based repair. Wu et al. [11] find that a genetic algorithm beats simulated annealing for person-days at a logistics depot (29,857 person-days). Feng, Su and Li [10] combine an improved genetic algorithm with a 0-1 assignment model for labour dispatch. On 16 employees they reach a capability value of 1162, against 1127 for a manual rule. Deng [9] extends the Honey Badger Algorithm with Lévy flights and genetic operators for airline crews of up to 465 pilots. Abayomi-Alli et al. [12] combine a genetic algorithm with tabu-search memory for a hospital with 151 nurses.
 
-### 2.3.3 Hybrid methods
+### 2.3.3 Hybrid Methods
 
 Hybrids add local improvement or exact sub-models to a population search. Xue et al. [4] add a working-hours repair. It moves a shift from a worker above the duty hours to one below them, and a Jaccard-distance test stops it from cycling. They added it because their plain genetic algorithm had difficulty finding feasible schedules on six harder instances. On the instances with extra hour and day limits, the memetic version has a lower penalty (Wilcoxon p < 0.001) and takes about 39 % more time. Its population (10), mutation rate (0.007) and crossover type were tuned with irace on six instances.
 
@@ -43,29 +43,29 @@ The same authors train a decision tree per worker so that the search prefers "ap
 
 In these papers, local search is a way to reach feasibility inside a penalty-based search [4]. None of them tests whether it still improves the result once the encoding already keeps most rules.
 
-## 2.4 Treatment of multiple objectives
+## 2.4 Treatment of Multiple Objectives
 
 Böðvarsdóttir and Stidsen [1] review 52 multi-objective rostering papers published since 2000. Most still combine the objectives in a weighted sum. A weighted sum cannot reach non-convex parts of the Pareto front, and it makes preferences hard to state. Twenty-nine papers state preferences before the search, 20 after it, and only 3 interactively. Four of their observations shape our work. Most papers that build a front skip the step of choosing one schedule from it. Over 60 % of the evolutionary papers use only two or three objectives. Exact criterion-space methods such as epsilon-constraint appear in only two papers, although they are easy to apply. And claims that a new algorithm beats NSGA-II should be checked, because a comparison of approximate fronts depends on parameters and quality measures.
 
 The method papers cover this range. Xue et al. [4] and Nurmi et al. [8] use one weighted penalty function. In [4] some weights were agreed with the store manager and the rest were set by trial runs, and the authors say these may not be the best. Deng [9] optimises cost and pay balance separately. Otero-Caicedo et al. [7] optimise total and minimum nurse satisfaction with NSGA-II and check it against epsilon-constraint fronts on small instances. Patel et al. [6] return an NSGA-II front over staffing cost, service failure and dissatisfaction. They pick the schedule with the smallest standard deviation of the normalised objectives. İşeri et al. [5] build a front between over- and understaffing in stage 1 by epsilon-constraint. In stage 2 they decide skills, preferences and fairness with a weighted sum.
 
-## 2.5 Hard-constraint handling and feasibility
+## 2.5 Hard-Constraint Handling and Feasibility
 
 Three strategies appear: encodings that are feasible by construction, repair operators, and penalties. Xue et al. [4] use an encoding that prevents double assignment and enforces availability and skills. They treat weekly and daily hours, working days, consecutive days and minimum rest as soft constraints, because these make repair difficult. Otero-Caicedo et al. [7], Deng [9] and Wu et al. [11] repair infeasible offspring. Patel et al. [6] treat unavailability, rest violations and excess hours as penalties inside their dissatisfaction objective, so a returned schedule may break them. Abayomi-Alli et al. [12] report 0.5 % clashes (a nurse with two shifts on a day) in their final schedules. They also state that some night-shift and hour limits could not always be met.
 
 Real labour rules are often more detailed than benchmark models. The Finnish rules summarised by Nurmi et al. [8] require 11 h of rest between shifts, at most 48 h per week with an average of 40 h over four months, and 24 h of rest after a night shift. The method papers rarely discuss night shifts that cross midnight or rest across the boundary between two weeks. In several of them a returned schedule may therefore break a labour rule. An office that hands a roster to real staff cannot accept that.
 
-## 2.6 Fairness and fairness over time
+## 2.6 Fairness and Fairness over Time
 
 Fuchs, Schimmelpfeng and Brunner [2] review 97 hospital papers from 2013 to 2024. They classify fairness by concept (equal, equitable, harmonious), by dimension (personnel, financial, working time, quality), by time frame and by measurement. Three of their findings apply here. First, fairness over several periods is rare. Most papers ensure fairness within the planning period. The few that look further carry a score from earlier periods into the weights of the current objective, and "only three papers discuss integrating multi-period fairness structurally". Second, independent fairness measures are rare. Most papers judge fairness only by the term in their own objective and do not report, for example, Jain's index [19] or the standard deviation. Third, the financial dimension is almost absent.
 
 The method papers confirm this. Xue et al. [4] penalise each worker's deviation from the team mean in hours and unpopular shifts. Otero-Caicedo et al. [7] limit the difference in hours and in pay between nurses of the same type. The head nurse sets the limits, and they are not published. Deng [9] minimises the squared deviation of pilots' pay from their group mean. Patel et al. [6] report use of contracted hours but define no fairness measure. The only approach that looks back over several periods is that of İşeri et al. [5]. In stage 2 they weight each employee by their average preference rank over the previous four weeks. This balances preference satisfaction, not workload, and its effect over many weeks is not measured. What counts as unpopular work also varies: early or late shifts [4], nights and weekends [2], [8], or a low preference rank [5], [7].
 
-## 2.7 Preferences and skills
+## 2.7 Preferences and Skills
 
 Preferences are collected as ranks [5], Likert scores [7], requested days off and shifts [7], [12], or learned from past schedules [4]. İşeri et al. [5] give master-level employees priority. In their results, 82.0 % of masters and 73.2 % of apprentices received one of their top three day-off choices. Skills enter as qualification constraints [4], [9], as hierarchies in which a higher grade can replace a lower one [5], [12], or as a weighted competence score [10]. None of the reviewed papers models the expiry date of a certificate.
 
-## 2.8 Explanations and use in practice
+## 2.8 Explanations and Use in Practice
 
 Disruptions after a roster is published get little attention. Böðvarsdóttir and Stidsen [1] leave re-rostering out of their scope, and Patel et al. [6] leave re-optimisation after absences as future work. Among the method papers only Otero-Caicedo et al. [7] study it. They assign backup nurses in advance and compare swap policies by Monte Carlo simulation (192 scenarios of 1000 replications each), and every policy beat the hospital's manual practice. Doneda et al. [13] add reserve shifts to a nurse roster. They find the prediction accuracy at which predicted absences beat simple rules, mainly when skills can replace each other.
 
@@ -101,7 +101,7 @@ Table 2.1 gives the main contribution and limitation of each reviewed work.
 | Meier et al. [16] | 2025 | Physicians, 3 departments | Mixed-integer model, web interface | Web application in daily use in one department | One department; looks back only for rest times |
 | This thesis | 2026 | University support staff, 9 roles, a list of 24 tasks | Constraint-aware memetic NSGA-II | No broken hard rule in a returned schedule; fairness over the cumulative workload; place and gender rules; explained infeasible tasks; one program that reads spreadsheets | Synthetic data; fixed shifts and exact demand; not yet used by office staff |
 
-## 2.10 Research gaps
+## 2.10 Research Gaps
 
 Each gap is stated with its evidence and with what we do about it. Chapter 4 reports the measurements.
 
@@ -119,7 +119,7 @@ Each gap is stated with its evidence and with what we do about it. Chapter 4 rep
 
 The literature is ahead of our work in several respects. Most case studies use real or contest data [4], [5], [7] to [9], [12], while ours is synthetic. Other papers design flexible shifts and breaks [4], [5], [6], trade overstaffing against understaffing [5], learn from historical schedules [4], support interactive choice [1], include travel [3], repair schedules after an absence [7], [13], or compare with a commercial solver at full scale [4], [5]. Chapter 5 returns to these limits.
 
-## 2.11 Research questions
+## 2.11 Research Questions
 
 The gaps lead to the four research questions of Section 1.3.
 

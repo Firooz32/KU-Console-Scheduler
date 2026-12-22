@@ -66,7 +66,7 @@ Table 3.3 describes the workers by role. In the shipped data all 125 workers are
 
 **Table 3.3.** Workers by role (synthetic data).
 
-| Role | Name | Workers | Women | Hourly rate (Tk) | Night shift allowed | Weekend allowed | Hours, last 8 weeks (min to max) |
+| Role | Name | Workers | Of them women | Hourly rate (Tk) | Night shift allowed | Weekend allowed | Hours, last 8 weeks (min to max) |
 |---|---|---|---|---|---|---|---|
 | CLN | Cleaner / Sweeper | 30 | 9 | 60.2 to 75.0 | 0 | 25 | 232 to 344 |
 | DRV | Driver | 18 | 0 | 96.1 to 129.8 | 6 | 18 | 240 to 352 |
@@ -302,8 +302,8 @@ For a rejected line the program prints the binding rule, the numbers behind it a
 The program is one Python file of about 2,000 lines. It needs Python 3.12 and NumPy and nothing else. It is run from the command line:
 
 ```
-python ku_scheduler.py                          (the shipped data in data/ku_campus)
-python ku_scheduler.py --data <folder>          (another folder of the same files)
+python ku_scheduler.py                  (data in data/ku_campus)
+python ku_scheduler.py --data <folder>  (data in another folder)
 ```
 
 The file has thirteen sections in the order of the method: data loading, settings, tasks to lines and their expansion, the eligible pool, the encoding, the objectives, the NSGA-II operators and repair, local search and the memetic loop, the representatives and the checker, the per-role solve with the report of infeasible tasks, the assign step with the schedule memory, and the console output. The method was ported from the earlier web version of this thesis, line for line, with the same parameter values. The web interface, the database, the typed-sentence reader and the deletion of an assigned schedule were left out. The spreadsheets take the place of the database.

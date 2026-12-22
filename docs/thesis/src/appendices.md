@@ -1,4 +1,4 @@
-# Appendix A: Posts at Khulna University and the roles of the data set
+# Appendix A: Posts at Khulna University and the Roles of the Data Set
 
 The only official public list of non-teaching posts we found is the set of recruitment notices of the Registrar's Office on the university's career page (43 circulars, scanned images in Bengali). Six of them, from January 2024 to May 2026, were read page by page. They list the posts that the university advertised, so they are not a complete staff list.
 
@@ -18,7 +18,7 @@ The only official public list of non-teaching posts we found is the set of recru
 
 The data set has nine roles: CLN, GRD, DRV, PLB, ELC, SEC, OFA, LAB and HCT. For PLB and HCT no matching post was found in the six notices, which is no evidence either way.
 
-# Appendix B: Reproducing the results
+# Appendix B: Reproducing the Results
 
 Every number of Sections 4.1 to 4.5 comes from one of the commands below, run in Windows PowerShell from the folder of the program with Python 3.12 and NumPy. The differential test also needs the earlier version of the software next to this folder; without it, that test is skipped.
 
@@ -36,7 +36,7 @@ Every number of Sections 4.1 to 4.5 comes from one of the commands below, run in
 
 The numbers of Section 4.6 were produced with the earlier version of the software. Its commands, result files and their SHA-256 hashes are listed in that version's `docs/RESULTS_INDEX.md`.
 
-# Appendix C: Input files
+# Appendix C: Input Files
 
 The program reads the CSV files of one folder. The first row of each file holds the column names below. A file saved from Excel as "CSV UTF-8" is accepted, and rows in which every cell is empty are skipped. Columns not named in the right-hand column are kept for the reader of the sheet and are not used by the program.
 
@@ -61,4 +61,4 @@ The program reads the CSV files of one folder. The first row of each file holds 
 | Schedule_Assignments.csv | written by the program: schedule_id, variant, date, week_start, staff_id, role_id, task_id, shift_id, hours, is_unpopular, base_cost_bdt |
 | Schedule_Memory.csv | written by the program: schedule_id, role_id, signature (the request structure), label, schedule (the staff numbers of every slot) |
 
-To schedule other tasks, edit University_Tasks.csv. To plan another period, change start_date and num_days in Settings.csv. Each change takes effect at the next run. After a run with assign_schedule set, the program itself moves start_date to the day after the period and updates the state columns of Staff.csv (current_status, assigned_hours_this_week, available_hours_this_week, cum_hours_8w, cum_shifts_8w, cum_unpopular_8w, last_worked_date, and the derived avg_weekly_hours_8w, role_avg_cum_hours_8w, workload_deficit_hours and fairness_priority_rank).
+To schedule other tasks, edit University_Tasks.csv. To plan another period, change start_date and num_days in Settings.csv. Each change takes effect at the next run. After a run with assign_schedule set, the program itself moves start_date on and updates the state columns of Staff.csv (Section 3.7.2).
