@@ -21,7 +21,7 @@ Needs Python 3.11 or newer and NumPy (`pip install numpy`). The tests need pytes
 
 ```
 python ku_scheduler.py                    # schedule every task for the days in Settings.csv
-python ku_scheduler.py --data OTHER_DIR   # the same, with the CSV files of another folder
+python ku_scheduler.py --data data/test_run   # the same, on the test copy (this is the one to change and run)
 python -m pytest -q tests/test_ku_scheduler.py    # fast tests (about 15 s)
 python -m pytest -q                               # with the comparison against the previous version (about 5 min)
 ```
@@ -72,7 +72,8 @@ the shipped state, run `git checkout -- data/ku_campus` and delete `Schedule_Ass
 | File | What it is |
 |---|---|
 | `ku_scheduler.py` | the whole program, in numbered sections |
-| `data/ku_campus/*.csv` | the campus dataset (KU information, staff details assumed) |
+| `data/ku_campus/*.csv` | the campus dataset (KU information, staff details assumed), kept as shipped so the thesis numbers can be repeated |
+| `data/test_run/` | a working copy of the campus data for trying the program; each run with `--data data/test_run` updates `Staff.csv`, `Schedule_Assignments.csv` and `Schedule_Memory.csv` here; `last_output.txt` is a saved console output |
 | `tests/test_ku_scheduler.py` | the worked example (Points document), the spreadsheet input, the output, and the 10-day weekly caps |
 | `tests/test_against_old.py` | the same four schedules as the previous version, for 1, 3 and 7 days, and for a second week planned after the first was assigned |
 | `docs/thesis/dist/` | the thesis as Word and PDF |

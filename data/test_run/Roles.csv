@@ -1,0 +1,10 @@
+role_id,role_name,headcount,hourly_rate_min_bdt,hourly_rate_max_bdt,primary_units,skills_catalogue,runs_night_shift,runs_weekend
+CLN,Cleaner / Sweeper,30,60,75,U10,hall_student_rooms; hall_toilets_washrooms; hall_provost_office; teachers_offices; admin_building_rooms; medical_lab_sanitation,0,1
+GRD,Gardener / Grounds (Mali),12,60,75,U10,field_grass_mowing; flower_garden_pruning; campus_tree_drain_clearing,0,1
+DRV,Driver,18,95,130,U02,vc_official_car; provc_treasurer_dsa_car; staff_student_minibus; large_university_bus; medical_ambulance,1,1
+PLB,Plumber / Pump Operator,10,100,130,U01,hall_academic_plumbing; deep_tubewell_pump_ops; sewerage_line_maintenance,1,1
+ELC,Electrician / Technician,12,105,140,U01,building_electrical_wiring; ac_lab_equipment_power; campus_street_lights,1,1
+SEC,Security Guard / Ansar,18,70,90,U03,main_gate_perimeter; female_hall_gate_security; male_hall_academic_security,1,1
+OFA,Office Sahayak (MLSS),9,75,95,U08,admin_file_dispatch; academic_discipline_support; hall_office_support,0,0
+LAB,Lab Attendant,8,85,110,U11,computer_electronics_lab; wet_chemistry_bio_lab,0,0
+HCT,Hall Caretaker / Dining and Guest House,8,70,90,U05,guest_house_hospitality; hall_dining_kitchen_ops,0,1

@@ -1,0 +1,31 @@
+subskill_id,role_id,subskill_name,gender_sensitive,zone_categories
+hall_student_rooms,CLN,Cleaning student hall rooms and corridors,1,hall
+hall_toilets_washrooms,CLN,Cleaning hall latrines and bathrooms (restricted),1,hall
+hall_provost_office,CLN,Cleaning Hall Provost and Assistant Provost rooms,0,hall;provost
+teachers_offices,CLN,Cleaning faculty rooms in Academic Buildings 1-4,0,academic
+admin_building_rooms,CLN,"Cleaning Admin Buildings, VC/Registrar/Deans offices",0,admin;registrar
+medical_lab_sanitation,CLN,Cleaning Medical Center and Central Research Lab,0,medical;lab
+field_grass_mowing,GRD,"Cutting grass on the Central Field, hall grounds and roadsides",0,field;hall;quarters
+flower_garden_pruning,GRD,Pruning and maintaining ornamental plants and flower gardens,0,field;hall;admin;guest
+campus_tree_drain_clearing,GRD,"Trimming branches, clearing campus drains and walkways",0,field;hall;academic;quarters;gate
+vc_official_car,DRV,Vice-Chancellor's official car (senior authorization),0,transport
+provc_treasurer_dsa_car,DRV,"Pro-VC, Treasurer, Registrar or DSA official cars",0,transport
+staff_student_minibus,DRV,"University minibuses for teachers, officers and students",0,transport
+large_university_bus,DRV,Heavy-duty university buses on Khulna city and campus routes,0,transport
+medical_ambulance,DRV,24/7 Medical Center ambulance duty,0,transport;medical
+hall_academic_plumbing,PLB,"Pipe leaks, washroom fittings, water tank lines",0,hall;academic;admin;guest;quarters
+deep_tubewell_pump_ops,PLB,Operating campus water pump stations on shift duty,0,engineering
+sewerage_line_maintenance,PLB,Blocked drainage and sewerage repair,0,hall;academic;engineering;quarters
+building_electrical_wiring,ELC,"Lights, fans, switches, distribution boards in halls and academic buildings",0,hall;academic;admin;library;guest;quarters
+ac_lab_equipment_power,ELC,"AC servicing, UPS and generator backup for labs and admin offices",0,lab;admin;library;medical
+campus_street_lights,ELC,Outdoor campus road and gate lighting maintenance,0,gate;field;engineering
+main_gate_perimeter,SEC,"Main Gate, side gates and boundary patrol",0,gate;security
+female_hall_gate_security,SEC,Gate and entry security for the female halls (female guards required),1,hall
+male_hall_academic_security,SEC,"Day and night guard duty at male halls, Admin Building, Central Lab",0,hall;admin;lab;academic
+admin_file_dispatch,OFA,"Moving official files and notices across Registrar, Accounts, Exam Controller offices",0,registrar;admin
+academic_discipline_support,OFA,Classroom and faculty office support in Academic Buildings 1-4,0,academic;provost
+hall_office_support,OFA,"Provost office assistance, seat allocation paperwork, hall notice dispatch",0,provost;hall
+computer_electronics_lab,LAB,"CSE, ECE, Physics lab setup and equipment handling",0,academic;lab
+wet_chemistry_bio_lab,LAB,"Chemistry, Pharmacy, FMRT, Biotechnology, Environmental Science lab preparation and glassware",0,academic;lab
+guest_house_hospitality,HCT,Guest House room upkeep and official guest service,0,guest
+hall_dining_kitchen_ops,HCT,Student hall dining and kitchen supervision and support,0,hall;cafeteria

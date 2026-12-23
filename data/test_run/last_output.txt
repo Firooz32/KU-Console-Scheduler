@@ -1,0 +1,181 @@
+﻿KU Console Scheduler. Data: ..\my_test_data (synthetic, made for this study).
+
+1. Tasks to schedule: 24 task(s), 7 day(s) from 2026-12-20 (Sunday), seed 42
+-----------------------------------------------------------------------------
+  UT-001 Student room corridors, Khan Jahan Ali Hall  CLN | 1 person(s) | shift S2 | Khan Jahan Ali Hall | every day
+  UT-002 Student rooms, Aparajita Hall                CLN | 1 person(s) | shift S2 | Aparajita Hall | every day
+  UT-003 Washrooms, Aparajita Hall                    CLN | 1 person(s) | shift S2 | Aparajita Hall | every day
+  UT-004 Washrooms, Khan Bahadur Ahsanullah Hall      CLN | 1 person(s) | shift S2 | Khan Bahadur Ahsanullah Hall | every day
+  UT-005 Faculty rooms, Academic Building 2           CLN | 1 person(s) | shift S2 | Academic Building 2 | Mon 21, Wed 23, Fri 25
+  UT-006 Administrative Building rooms                CLN | 1 person(s) | shift S2 | Administrative Building (New Admin) | every day
+  UT-007 Medical Center sanitation                    CLN | 1 person(s) | shift S3 | Khulna University Medical Center | every day
+  UT-008 Central Field grass cutting                  GRD | 2 person(s) | shift S2 | Central Field & Campus Gardens | Mon 21, Fri 25
+  UT-009 Flower garden pruning, Administrative Buildi GRD | 1 person(s) | shift S2 | Administrative Building (New Admin) | Mon 21, Fri 25
+  UT-010 VC official car duty                         DRV | 1 person(s) | shift S2 | Director of Transport Section (Transport Pool) | every day
+  UT-011 Staff minibus, morning route                 DRV | 1 person(s) | shift S2 | Director of Transport Section (Transport Pool) | every day
+  UT-012 University bus, city route                   DRV | 1 person(s) | shift S2 | Director of Transport Section (Transport Pool) | every day
+  UT-013 Medical Center ambulance                     DRV | 1 person(s) | shift S4 | Khulna University Medical Center | every day
+  UT-014 Pump station operation                       PLB | 1 person(s) | shift S3 | Office of the Chief Engineer (Engineering Division: Civil, Electrical, Plumbing/Pump) | every day
+  UT-015 Plumbing repairs, Academic Building 1        PLB | 1 person(s) | shift S2 | Academic Building 1 | Mon 21, Fri 25
+  UT-016 Distribution boards, halls and academic buil ELC | 1 person(s) | shift S2 | Academic Building 3 | Mon 21, Wed 23, Fri 25
+  UT-017 Gate and perimeter patrol                    SEC | 1 person(s) | shift S4 | Main Gate, Gollamari/Zero-Point side gates and boundary | every day
+  UT-018 Inner gate, Bijoy '24 Hall                   SEC | 1 person(s) | shift S3 | Bijoy '24 Hall | every day
+  UT-019 Guard duty, Khan Jahan Ali Hall              SEC | 1 person(s) | shift S4 | Khan Jahan Ali Hall | every day
+  UT-020 File dispatch, Registrar and Accounts        OFA | 1 person(s) | shift S2 | Office of the Registrar (Estate Section) | every day
+  UT-021 Computer lab set-up                          LAB | 1 person(s) | shift S2 | Academic Building 4 | Mon 21, Wed 23, Fri 25
+  UT-022 Guest House upkeep                           HCT | 1 person(s) | shift S2 | Guest House | every day
+  UT-023 Main gate guard, early shift                 SEC | 1 person(s) | shift S1 | Main Gate, Gollamari/Zero-Point side gates and boundary | every day
+  UT-024 Main gate guard, evening shift               SEC | 1 person(s) | shift S3 | Main Gate, Gollamari/Zero-Point side gates and boundary | every day
+
+2. Allowed workers per role (filters: role, state, skill, place and gender, leave, availability, weekly cap)
+-------------------------------------------------------------------------------------------------------------
+  Cleaner / Sweeper (CLN): 30 staff, 30 allowed for at least one task; places to fill 45; removed: none
+  Driver (DRV): 18 staff, 18 allowed for at least one task; places to fill 28; removed: none
+  Electrician / Technician (ELC): 12 staff, 11 allowed for at least one task; places to fill 3; removed: 1 SKILL
+  Gardener / Grounds (Mali) (GRD): 12 staff, 12 allowed for at least one task; places to fill 6; removed: none
+  Hall Caretaker / Dining and Guest House (HCT): 8 staff, 5 allowed for at least one task; places to fill 7; removed: 3 SKILL
+  Lab Attendant (LAB): 8 staff, 5 allowed for at least one task; places to fill 3; removed: 3 SKILL
+  Office Sahayak (MLSS) (OFA): 9 staff, 7 allowed for at least one task; places to fill 7; removed: 2 SKILL
+  Plumber / Pump Operator (PLB): 10 staff, 10 allowed for at least one task; places to fill 9; removed: none
+  Security Guard / Ansar (SEC): 18 staff, 18 allowed for at least one task; places to fill 35; removed: none
+
+3. Four schedules from the Pareto front (all minimised; V = broken hard rules)
+-------------------------------------------------------------------------------
+  CLN: 200 generations, 21220 schedules scored, front of 50, 6.3 s
+  DRV: 200 generations, 21345 schedules scored, front of 50, 7.8 s
+  ELC: 200 generations, 15894 schedules scored, front of 50, 4.4 s
+  GRD: 200 generations, 13221 schedules scored, front of 50, 3.8 s
+  HCT: 200 generations, 23637 schedules scored, front of 50, 6.3 s
+  LAB: 200 generations, 13461 schedules scored, front of 4, 3.7 s
+  OFA: 200 generations, 19279 schedules scored, front of 50, 5.4 s
+  PLB: 200 generations, 22929 schedules scored, front of 50, 6.2 s
+  SEC: 200 generations, 22288 schedules scored, front of 50, 9.1 s
+
+  Schedule      f1 cost (Tk)  f2 fairness  f3 dislike   V
+  Cost               96093.4        25.48       431.0   0
+  Fairness          107585.9        13.42       483.0   0
+  Preference        103598.2        24.92       236.0   0
+  Balanced          100388.5        19.14       327.0   0
+  All four have V = 0: no hard rule is broken.
+
+4. Timetables (cell = staff numbers, KU-<role>-<number>; '.' = the task does not occur that day)
+-------------------------------------------------------------------------------------------------
+
+  [Cost]
+  Task      Sun 20  Mon 21  Tue 22  Wed 23  Thu 24  Fri 25  Sat 26
+  UT-001       030     003     030     008     030     003     020
+  UT-002       018     021     018     012     009     018     018
+  UT-003       009     010     009     009     010     009     010
+  UT-004       027     027     027     027     027     002     017
+  UT-005         .     026       .     026       .     022       .
+  UT-006       010     030     003     030     019     010     023
+  UT-007       011     011     028     011     028     011     011
+  UT-008         . 004,009       .       .       . 005,012       .
+  UT-009         .     005       .       .       .     008       .
+  UT-010       010     004     004     004     004     010     004
+  UT-011       017     017     017     003     003     009     010
+  UT-012       005     006     005     005     005     005     006
+  UT-013       015     007     018     007     017     018     017
+  UT-014       005     005     005     002     002     005     002
+  UT-015         .     002       .       .       .     002       .
+  UT-016         .     005       .     005       .     005       .
+  UT-017       010     010     011     004     011     003     016
+  UT-018       014     012     015     018     002     012     015
+  UT-019       013     011     010     016     016     011     011
+  UT-020       006     006     006     006     006     009     009
+  UT-021         .     005       .     005       .     006       .
+  UT-022       002     002     003     002     003     002     002
+  UT-023       003     016     016     003     003     010     008
+  UT-024       012     014     006     014     008     014     013
+
+  [Fairness]
+  Task      Sun 20  Mon 21  Tue 22  Wed 23  Thu 24  Fri 25  Sat 26
+  UT-001       020     028     020     008     030     020     020
+  UT-002       018     029     029     023     012     023     023
+  UT-003       029     014     012     029     029     009     029
+  UT-004       027     027     027     027     027     027     015
+  UT-005         .     026       .     026       .     026       .
+  UT-006       030     030     030     030     019     024     024
+  UT-007       011     011     028     011     028     008     011
+  UT-008         . 011,012       .       .       . 003,012       .
+  UT-009         .     001       .       .       .     007       .
+  UT-010       010     010     010     004     004     004     010
+  UT-011       017     017     017     017     017     017     016
+  UT-012       006     006     016     016     016     016     006
+  UT-013       018     018     018     018     018     018     007
+  UT-014       010     005     010     010     010     010     010
+  UT-015         .     009       .       .       .     009       .
+  UT-016         .     011       .     012       .     012       .
+  UT-017       005     016     010     004     016     016     017
+  UT-018       014     002     002     018     012     012     002
+  UT-019       018     018     016     016     018     017     018
+  UT-020       002     009     002     002     009     009     009
+  UT-021         .     005       .     001       .     006       .
+  UT-022       008     008     003     008     008     008     008
+  UT-023       006     010     006     009     005     005     003
+  UT-024       016     012     017     017     017     009     004
+
+  [Preference]
+  Task      Sun 20  Mon 21  Tue 22  Wed 23  Thu 24  Fri 25  Sat 26
+  UT-001       030     020     030     020     030     020     020
+  UT-002       018     018     018     023     009     018     025
+  UT-003       009     010     009     009     010     009     010
+  UT-004       027     015     027     015     027     015     002
+  UT-005         .     006       .     027       .     022       .
+  UT-006       010     023     019     019     019     023     023
+  UT-007       011     028     028     028     028     011     004
+  UT-008         . 002,011       .       .       . 002,012       .
+  UT-009         .     007       .       .       .     007       .
+  UT-010       004     004     010     010     010     010     004
+  UT-011       003     010     017     001     003     003     003
+  UT-012       001     001     001     004     001     004     001
+  UT-013       015     018     018     015     015     015     015
+  UT-014       001     001     001     002     002     001     002
+  UT-015         .     002       .       .       .     002       .
+  UT-016         .     011       .     011       .     009       .
+  UT-017       005     001     005     004     016     016     001
+  UT-018       007     014     007     018     012     007     012
+  UT-019       018     016     015     016     018     018     018
+  UT-020       006     006     006     006     009     009     009
+  UT-021         .     001       .     001       .     006       .
+  UT-022       002     002     002     002     002     008     002
+  UT-023       011     011     010     003     005     010     008
+  UT-024       016     004     017     017     017     004     013
+
+  [Balanced]
+  Task      Sun 20  Mon 21  Tue 22  Wed 23  Thu 24  Fri 25  Sat 26
+  UT-001       030     028     030     008     030     020     020
+  UT-002       018     029     018     023     009     018     009
+  UT-003       009     012     009     029     010     009     010
+  UT-004       017     027     027     027     027     015     027
+  UT-005         .     026       .     026       .     022       .
+  UT-006       010     030     019     030     019     023     023
+  UT-007       011     011     028     011     028     011     004
+  UT-008         . 011,012       .       .       . 002,012       .
+  UT-009         .     008       .       .       .     008       .
+  UT-010       010     004     010     004     004     010     004
+  UT-011       017     010     017     003     017     003     010
+  UT-012       005     001     001     005     016     006     006
+  UT-013       018     018     018     018     018     017     017
+  UT-014       010     010     010     010     010     001     002
+  UT-015         .     002       .       .       .     002       .
+  UT-016         .     009       .     012       .     001       .
+  UT-017       005     006     005     004     016     016     001
+  UT-018       012     014     007     018     012     007     012
+  UT-019       009     016     015     016     018     018     018
+  UT-020       009     009     006     009     006     009     009
+  UT-021         .     001       .     005       .     006       .
+  UT-022       008     008     008     002     002     008     002
+  UT-023       011     011     010     003     005     010     008
+  UT-024       016     004     017     017     017     004     013
+
+  Checked: every schedule passed the independent check of every hard rule.
+
+Status: SOLVED; 53.2 s in total.
+
+6. Assigned schedule SCH-0001 (Balanced)
+-----------------------------------------
+  143 shifts of 61 workers added to Schedule_Assignments.csv.
+  Staff.csv updated: 8-week hours, shifts, unpopular shifts, last worked date, this week's hours and status.
+  Schedule_Memory.csv: the four schedules of every role are kept as starting points for the next run.
+  Settings.csv start_date is now 2026-12-27: the next run plans the next days.

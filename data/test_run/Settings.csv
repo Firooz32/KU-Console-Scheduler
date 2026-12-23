@@ -1,0 +1,5 @@
+setting,value
+start_date,
+num_days,3
+seed,42
+assign_schedule,Balanced
