@@ -1,5 +1,0 @@
-task_id,task_name,role_id,subskill_id,zone_id,hours_per_unit,quantity,frequency,times_per_week,window,priority
-EX-01,Administrative Building rooms,CLN,admin_building_rooms,Z-NADM,8,4,daily,,Morning,High
-EX-02,Pump station operation,PLB,deep_tubewell_pump_ops,Z-ENG,8,2,daily,,Evening,High
-EX-03,Staff minibus routes,DRV,staff_student_minibus,Z-TRN,8,5,daily,,Morning,Medium
-EX-04,Gate and perimeter patrol,SEC,main_gate_perimeter,Z-GATE,8,3,daily,,Night,High

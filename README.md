@@ -75,5 +75,7 @@ the shipped state, run `git checkout -- data/ku_campus` and delete `Schedule_Ass
 | `data/ku_campus/*.csv` | the campus dataset (KU information, staff details assumed) |
 | `tests/test_ku_scheduler.py` | the worked example (Points document), the spreadsheet input, the output, and the 10-day weekly caps |
 | `tests/test_against_old.py` | the same four schedules as the previous version, for 1, 3 and 7 days, and for a second week planned after the first was assigned |
-| `tests/measure_time.py` | the run-time measurement, written to `docs/timing.md` |
-| `docs/` | plan, walkthrough, timing and a saved console run |
+| `docs/thesis/dist/` | the thesis as Word and PDF |
+| `docs/presentation/` | the defence slides as PowerPoint and PDF |
+| `docs/explain/KU_Scheduler_Explained.pdf` | a step-by-step guide to the method with a small example |
+| `docs/timing.md`, `docs/sample_run.txt`, `docs/two_runs.txt` | measured run times and saved console runs |

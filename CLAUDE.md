@@ -1,6 +1,8 @@
 # CLAUDE.md: KU Console Scheduler (thesis, final form)
 
-Read `docs/RESUME.md` first. It holds the current state, what is done and what is next.
+Read `../KU_Console_Scheduler_Others/docs/RESUME.md` first. It holds the current state, what is done and what is next.
+
+On 2026-12-23 the owner asked to keep only what is needed to show the supervisor in this folder. Everything else (thesis sources and build scripts, explainer and deck build files, `measure_time.py`, PLAN, WALKTHROUGH, RESUME, the reference slide decks, caches) moved to `../KU_Console_Scheduler_Others/` with the same sub-paths. Run the build commands below from there, or copy the files back first.
 
 ## What this is
 This is the software part of a Khulna University thesis on scheduling non-teaching staff. It is one Python file,
@@ -28,7 +30,7 @@ $py = "..\KU_Staff_Scheduling_Thesis\backend\.venv\Scripts\python.exe"   # Pytho
 & $py ku_scheduler.py --data <copy>                     # about 45-60 s; output like docs/sample_run.txt. On data/ku_campus itself it CHANGES the sheets (assign step)
 & $py -m pytest -q tests/test_ku_scheduler.py           # fast: 32 passed
 & $py -m pytest -q                                      # plus the comparison with the old version: 37 passed, about 9 min
-& $py tests/measure_time.py                             # rewrites docs/timing.md (about 12 min)
+& $py ..\KU_Console_Scheduler_Others\tests\measure_time.py                             # rewrites docs/timing.md (about 12 min)
 python docs/thesis/check_thesis.py                      # thesis numbers, citations, references (system Python)
 python docs/thesis/build_thesis.py docs/thesis/dist/KU_Thesis_Console_Scheduler.docx   # Word file (system Python)
 ```
